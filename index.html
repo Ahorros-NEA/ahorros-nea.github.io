@@ -176,7 +176,7 @@ ol.tips{padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
   <h2>¿Dónde está más barato de verdad?</h2>
   <p class="muted">Un 20% de descuento sobre un precio caro puede salir más que comprar sin promo donde está barato. Cargá el precio de góndola de lo que comprás y te mostramos el precio real en cada súper, ya con la mejor promo de tu billetera.</p>
   <div class="note" id="pp-sync"></div>
-  <label>Comparar en</label>
+  <label>Comparar entre</label><p class="muted" style="margin:2px 0 0">Arranca con tu súper de siempre y los que marcaste en 1. Mis datos. Tocá para sacar o sumar.</p>
   <div class="chips" id="pp-stores"></div>
   <div class="form" style="max-width:560px">
     <label>Con la promo de<select id="pp-when"><option value="best">El mejor día de los próximos 7</option><option value="hoy">Hoy</option></select></label>
@@ -211,7 +211,7 @@ ol.tips{padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
     <label>Presupuesto hasta fin de mes ($)<input id="s-budget" type="number" min="0" step="1000" inputmode="numeric"></label>
     <label>Salidas al súper por semana<select id="s-trips"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
   </div>
-  <div class="note" id="s-mine" style="display:none">Estás usando solo tus lugares guardados en Cerca mío.</div><label>Cadenas y comercios que te quedan cerca</label><p class="muted" style="margin:2px 0 0">La Reina (Santa Fe), Josimar y Átomo (Cuyo) vienen apagadas: activalas si tenés una cerca.</p>
+  <div class="note" id="s-mine" style="display:none">Estás usando solo tus lugares guardados en Cerca mío.</div><label>Tus súper</label><p class="muted" style="margin:2px 0 0">Son los mismos que marcaste en 1. Mis datos (paso 7). Si los cambiás acá, cambian en toda la app.</p><p class="muted" style="margin:2px 0 0">La Reina (Santa Fe), Josimar y Átomo (Cuyo) vienen apagadas: activalas si tenés una cerca.</p>
   <div class="chips" id="s-chains"></div>
   <div class="grid2">
     <div><div class="fig" id="s-fig"></div><div class="scroll"><table class="stack" id="s-plan"></table></div></div>
@@ -234,8 +234,8 @@ ol.tips{padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
       <div class="grid" id="z-stores" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))"></div>
     </div>
     <div>
-      <h3>Mis lugares</h3>
-      <p class="muted">Guardá el súper, la carnicería o la estación que te quedan cerca. Los planes de Súper y Nafta te van a decir a cuál ir.</p>
+      <h3>Direcciones de tus lugares (opcional)</h3>
+      <p class="muted">No hace falta para usar la app. Sirve para que los planes te digan a qué sucursal ir, por ejemplo "Vital de Av. Sarmiento". Los súper ya los elegiste en 1. Mis datos.</p>
       <div class="form">
         <label>Nombre o referencia<input id="z-name" placeholder="Ej.: Coto de Av. Mitre"></label>
         <label>Tipo<select id="z-kind"></select></label>
@@ -624,9 +624,10 @@ function renderHead(){
   else{let nb=null;for(let i=1;i<7;i++){const d=addD(T0,i),x=supToday(d,E)[0];if(x&&(!nb||val(x)>val(nb.p)))nb={d,p:x}}
     play=nb?'Hoy no hay promo de súper para vos. Esperá al <b>'+DN[nb.d.getDay()]+'</b>: '+nb.p.pct+'% en '+esc(chainsOn(nb.p).join(' / ')):'Hoy no hay promos de súper para tu billetera';}
   const usual=+st.car.prices[st.car.usual]?.[st.car.fuel]||0;
+  const fav=st.sup.fav;let fv='';if(fav){let nb=null;for(let i=0;i<7&&!nb;i++){const d=addD(T0,i),x=supToday(d,E).find(p=>p.st.includes(fav));if(x)nb={d,p:x,i}}fv='<div class="line">Tu súper de siempre, <b>'+esc(fav)+'</b>: '+(nb?(nb.i===0?'hoy':DN[nb.d.getDay()]+' '+nb.d.getDate())+' tiene <b>'+nb.p.pct+'%</b> con '+esc(who(nb.p)):'sin promos para tu billetera esta semana. Mirá Comparar precios.')+'</div>'}
   const fl=f0?'Nafta hoy: '+esc(f0.b)+(f0.p?' con '+esc(who(f0.p))+(f0.p.id==='p1'?' (de 0 a 6 h)':''):' sin promo')+' a <b>'+fmt(f0.eff)+'</b> el litro'+(usual?' (tu estación habitual: '+fmt(usual)+')':''):'Configurá tus banderas en la pestaña Nafta.';
   if(!isDone()){$('#hero').innerHTML='<div><div class="k">Bienvenido</div><div class="play">Empezá por <b>tus datos</b>: bancos, billeteras y tarjetas</div><div class="line">Son 8 pasos cortos. Con eso la app te dice qué día, dónde y cuánto gastar.</div></div><div style="align-self:center"><a class="btn" href="#empezar" style="font-size:18px;padding:14px 22px">Empezar: paso 1 de 8</a></div>';return}
-  $('#hero').innerHTML='<div><div class="k">'+esc(dlabel(T0).replace(/^./,c=>c.toUpperCase()))+'</div><div class="play">'+play+'</div><div class="line">'+fl+'</div></div><div><div class="k">Ahorro posible hasta fin de mes con tu billetera</div><div class="save">'+fmt(fp.save+sp.save)+'</div><div class="line">'+fmt(sp.save)+' en el súper (sobre '+fmt(sp.spent)+') y '+fmt(fp.save)+' en '+Math.round(fp.lit)+' litros de nafta. <a href="#empezar" style="color:#dff1f7">Cambiar mis datos</a></div></div>';
+  $('#hero').innerHTML='<div><div class="k">'+esc(dlabel(T0).replace(/^./,c=>c.toUpperCase()))+'</div><div class="play">'+play+'</div><div class="line">'+fl+'</div>'+fv+'</div><div><div class="k">Ahorro posible hasta fin de mes con tu billetera</div><div class="save">'+fmt(fp.save+sp.save)+'</div><div class="line">'+fmt(sp.save)+' en el súper (sobre '+fmt(sp.spent)+') y '+fmt(fp.save)+' en '+Math.round(fp.lit)+' litros de nafta. <a href="#empezar" style="color:#dff1f7">Cambiar mis datos</a></div></div>';
 }
 
 function pcard(p){const id=ideal(p);return '<article class="card"><div class="row"><span class="pct">'+p.pct+'%</span><div><h3 style="margin:0">'+esc(chainsOn(p).join(' · ')||p.st.join(' · '))+'</h3><div class="muted">'+esc(who(p))+'</div></div></div><p class="sm" style="margin:10px 0">'+esc(p.note||'Consultá condiciones en la app.')+'</p><div class="row wrapr"><span class="pill">'+esc(topeTxt(p))+'</span>'+(p.min?'<span class="pill">Mínimo '+fmt(p.min)+'</span>':'')+(id?'<span class="pill hot">Monto ideal '+fmt(id)+'</span>':'')+'</div></article>'}
@@ -750,7 +751,9 @@ const REGCH={'Cheek':['Chaco'],'Cucher Mercados':['Chaco','Corrientes'],'La Rein
 const mq=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function zoneTxt(){return[st.zone.loc,st.zone.prov].filter(Boolean).join(', ')}
 const KIND=c=>BR.includes(c)?'estación de servicio '+c:LOCAL[c]?LOCAL[c].k:({'Carnicerías y granjas':'carnicería','Ferias bonaerenses':'feria o mercado','Farmacias y perfumerías':'farmacia'}[c]||'supermercado '+c.replace(' Maxi',' Maxi mayorista'));
-function setProv(v){st.zone.prov=v;st.region=v==='Provincia de Buenos Aires'?'pba':v==='Ciudad de Buenos Aires'?'caba':'otra';for(const[c,ps]of Object.entries(REGCH))st.sup.chains[c]=ps.includes(v)}
+const NEA=['Vital','Cheek','Cucher Mercados','Carrefour','Carrefour Maxi','Carrefour online','ChangoMás','Vea','La Anónima'];
+function setProv(v){st.zone.prov=v;st.region=v==='Provincia de Buenos Aires'?'pba':v==='Ciudad de Buenos Aires'?'caba':'otra';for(const[c,ps]of Object.entries(REGCH))st.sup.chains[c]=ps.includes(v);
+  if(v==='Chaco'||v==='Corrientes'){for(const c of CH)st.sup.chains[c]=NEA.includes(c)||(c==='Cucher Mercados');if(v==='Corrientes')st.sup.chains['Cheek']=false}}
 function promosFor(c,E){return E.filter(p=>p.st.includes(c)&&(p.cat===S||p.fuel==='all'||p.fuel===st.car.fuel)).sort((a,b)=>b.pct-a.pct)}
 let DB=null,SH={},dbState='';
 const pkey=(a,b)=>a+'|'+b;
@@ -760,6 +763,7 @@ function getP(pr,sto){const a=st.pp.prices[pkey(pr,sto)],b=SH[pkey(pr,sto)];if(a
 function setP(pr,sto,v){const k=pkey(pr,sto),o={p:v,at:Date.now()};if(v>0)st.pp.prices[k]=o;else delete st.pp.prices[k];save();
   if(DB&&v>0){try{DB.doc('precios/'+hh(k)).set({prod:pr,store:sto,p:v,at:o.at}).catch(()=>{})}catch(e){}}}
 function ppStores(){const L=(st.pp.stores||[]).filter(c=>CH.includes(c));if(L.length)return L;
+  if(st.sup.fav&&chainOk(st.sup.fav)){const on=CH.filter(c=>chainOk(c)&&!NOSUP.includes(c)&&c!=='Carrefour online'&&c!==st.sup.fav);return [st.sup.fav].concat(on).slice(0,5)}
   const pref=st.zone.prov==='Chaco'?['Carrefour Maxi','ChangoMás','La Anónima','Vital','Cheek']:['Coto','Carrefour','Día','ChangoMás'];return pref.filter(c=>chainOk(c)).concat(CH.filter(c=>chainOk(c)&&!pref.includes(c)&&!NOSUP.includes(c)&&c!=='Carrefour online')).slice(0,4)}
 function bestFor(sto){const E=PLAN.E;let b=null;const n=st.pp.when==='hoy'?1:7;
   for(let i=0;i<n;i++){const d=addD(T0,i);for(const p of supToday(d,E))if(p.st.includes(sto)&&(!b||p.pct>b.p.pct))b={d,p}}return b}
@@ -849,7 +853,7 @@ const WST=[['Tu zona','Empezá por dónde vivís: define qué promos te correspo
 ['Tarjetas y apps de petroleras','Marcá si tenés alguna Visa o Mastercard (de cualquier banco) y las apps o clubes de beneficios que usás.'],
 ['Tu situación','Algunas promos son solo para jubilados, para quien cobra el sueldo en el banco o para ciertos paquetes. Marcá lo que te corresponda.'],
 ['Tu auto','Contanos cuánto cargás para armar el plan de nafta. Si no tenés auto, poné 0 litros.'],
-['Tu súper','Cuánto pensás gastar hasta fin de mes y en qué cadenas podés comprar.'],
+['Tus súper','Marcá los súper donde comprás o podrías ir. Es el único lugar donde se eligen: los planes, el comparador y tu zona usan estos.'],
 ['¡Listo!','Ya está todo configurado para vos.']];
 const chipsOf=g=>'<div class="chips">'+ENT.filter(e=>g.includes(e[2])).map(e=>'<button type="button" class="chip" data-ent="'+e[0]+'" aria-pressed="'+W.has(e[0])+'">'+esc(e[1])+'</button>').join('')+'</div>';
 function renderWiz(){
@@ -863,7 +867,7 @@ function renderWiz(){
   if(i===3)h+='<h3>Tarjetas</h3>'+chipsOf(['Tarjetas'])+'<h3>Apps y programas</h3>'+chipsOf(['Apps y programas']);
   if(i===4)h+='<div class="chips">'+SEG.map(s=>'<button type="button" class="chip" data-seg="'+s[0]+'" aria-pressed="'+!!st.seg[s[0]]+'">'+esc(s[1])+'</button>').join('')+'</div><p class="muted">Si no te corresponde ninguna, seguí de largo.</p>';
   if(i===5)h+='<div class="form"><label>Combustible<select id="w-fuel"><option value="super"'+(c.fuel==='super'?' selected':'')+'>Nafta súper</option><option value="premium"'+(c.fuel==='premium'?' selected':'')+'>Premium</option></select></label><label>Litros hasta fin de mes<input id="w-liters" type="number" min="0" value="'+(+c.liters)+'"></label><label>Litros por carga<input id="w-tank" type="number" min="5" value="'+(+c.tank)+'"></label></div><label>Estaciones que tenés cerca</label><div class="chips">'+BR.map(b=>'<button type="button" class="chip" data-brand="'+b+'" aria-pressed="'+!!c.brands[b]+'">'+b+'</button>').join('')+'</div>';
-  if(i===6)h+='<div class="form"><label>Presupuesto hasta fin de mes ($)<input id="w-budget" type="number" min="0" step="1000" value="'+(+sp.budget)+'"></label><label>Salidas al súper por semana<select id="w-trips">'+[1,2,3,4].map(n=>'<option'+(n==sp.trips?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><label>Cadenas que tenés cerca</label><div class="chips">'+CH.map(x=>'<button type="button" class="chip" data-chain="'+esc(x)+'" aria-pressed="'+(sp.chains[x]!==false)+'">'+esc(x)+'</button>').join('')+'</div>';
+  if(i===6)h+='<label>¿En qué súper comprás?</label>'+(()=>{const ok=x=>x!=='Carrefour online'&&(st.region==='pba'||!['Carnicerías y granjas','Ferias bonaerenses','Farmacias y perfumerías'].includes(x)),on=CH.filter(x=>ok(x)&&sp.chains[x]!==false),off=CH.filter(x=>ok(x)&&sp.chains[x]===false),chip=x=>'<button type="button" class="chip" data-chain="'+esc(x)+'" aria-pressed="'+(sp.chains[x]!==false)+'">'+esc(x)+'</button>';return '<div class="chips">'+on.map(chip).join('')+'</div>'+(off.length?'<p class="muted" style="margin:0">Otras cadenas (tocá si tenés alguna cerca):</p><div class="chips">'+off.map(chip).join('')+'</div>':'')})()+'<div class="form"><label>¿Cuál es tu súper de siempre?<select id="w-fav"><option value="">No tengo uno fijo</option>'+CH.filter(x=>x!=='Carrefour online'&&sp.chains[x]!==false&&!NOSUP.includes(x)).map(x=>'<option'+(sp.fav===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></div><div class="form"><label>Presupuesto hasta fin de mes ($)<input id="w-budget" type="number" min="0" step="1000" value="'+(+sp.budget)+'"></label><label>Salidas al súper por semana<select id="w-trips">'+[1,2,3,4].map(n=>'<option'+(n==sp.trips?' selected':'')+'>'+n+'</option>').join('');
   if(i===7){const {fp,sp:pl,E}=PLAN;h+='<div class="fig"><div><span class="muted">Ahorro posible hasta fin de mes</span><span class="big">'+fmt(fp.save+pl.save)+'</span></div><div><span class="muted">Formas de pago cargadas</span><b>'+W.size+'</b></div><div><span class="muted">Promos que te corresponden</span><b>'+E.length+'</b></div></div><p>Qué sigue:</p><ol class="tips"><li><b>Paso 2, tu zona:</b> buscá los comercios con promo cerca tuyo y guardá tus lugares.</li><li><a href="#hoy">Hoy</a>: la mejor jugada del día.</li><li><a href="#semana">Semana</a>: el plan de los próximos 7 días, para mandar por WhatsApp.</li><li><a href="#fiestas">Fiestas</a>: tu lista con día y lugar sugeridos.</li></ol><p class="muted">Podés volver a cambiar tus datos cuando quieras desde la pestaña 1. Mis datos. Lo que cargaste queda guardado en este navegador.</p>'}
   $('#w-body').innerHTML=h;
 }
@@ -922,7 +926,7 @@ document.addEventListener('change',e=>{
   else if(id==='c-fuel'){st.car.fuel=v;touch()}else if(id==='c-liters'){st.car.liters=n;touch()}else if(id==='c-tank'){st.car.tank=n;touch()}else if(id==='c-usual'){st.car.usual=v;touch()}
   else if(id==='s-budget'){st.sup.budget=n;touch()}else if(id==='s-trips'){st.sup.trips=n;touch()}
   else if(id==='f-mode'){st.fest.mode=v;touch()}
-  else if(id==='z-prov'||id==='w-prov'){setProv(v);touch()}else if(id==='w-loc'){st.zone.loc=v.trim();touch()}else if(id==='w-nx'){st.nx=v;touch()}else if(id==='w-fuel'){st.car.fuel=v;touch()}else if(id==='w-liters'){st.car.liters=n;touch()}else if(id==='w-tank'){st.car.tank=n;touch()}else if(id==='w-budget'){st.sup.budget=n;touch()}else if(id==='w-trips'){st.sup.trips=n;touch()}else if(id==='z-loc'){if(v.trim()!==st.zone.loc){st.zone.loc=v.trim();touch()}}else if(id==='b-nx'){st.nx=v;touch()}
+  else if(id==='z-prov'||id==='w-prov'){setProv(v);touch()}else if(id==='w-loc'){st.zone.loc=v.trim();touch()}else if(id==='w-nx'){st.nx=v;touch()}else if(id==='w-fuel'){st.car.fuel=v;touch()}else if(id==='w-liters'){st.car.liters=n;touch()}else if(id==='w-tank'){st.car.tank=n;touch()}else if(id==='w-budget'){st.sup.budget=n;touch()}else if(id==='w-trips'){st.sup.trips=n;touch()}else if(id==='w-fav'){st.sup.fav=v;st.pp.stores=[];touch()}else if(id==='z-loc'){if(v.trim()!==st.zone.loc){st.zone.loc=v.trim();touch()}}else if(id==='b-nx'){st.nx=v;touch()}
   else if(id.startsWith('q-')){st.cu[id.slice(2)]=n;save();renderTools()}
   else if(id.startsWith('p-'))renderPromos();
 });
