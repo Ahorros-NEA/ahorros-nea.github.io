@@ -124,7 +124,7 @@ ol.tips{padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav class="tabs" id="tabs" aria-label="Secciones">
-  <a href="#empezar">1. Mis datos</a><a href="#cerca">2. Mi zona</a><a href="#hoy">3. Hoy</a><a href="#semana">Semana</a><a href="#precios">Comparar precios</a><a href="#super">Súper</a><a href="#nafta">Nafta</a><a href="#fiestas">Fiestas</a><a href="#asistente">Resumen</a><a href="#promos">Todas las promos</a><a href="#herramientas">Herramientas</a>
+  <a href="#empezar">1. Mis datos</a><a href="#cerca">2. Mi zona</a><a href="#hoy">3. Hoy</a><a href="#semana">Semana</a><a href="#precios">Mi lista</a><a href="#super">Súper</a><a href="#nafta">Nafta</a><a href="#fiestas">Fiestas</a><a href="#asistente">Resumen</a><a href="#promos">Todas las promos</a><a href="#herramientas">Herramientas</a>
 </nav>
 
 <main>
@@ -189,35 +189,32 @@ ol.tips{padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
 </div></section>
 
 <section class="view band" id="v-precios"><div class="wrap">
-  <h2>¿Dónde está más barato de verdad?</h2>
-  <p class="muted">Un 20% de descuento sobre un precio caro puede salir más que comprar sin promo donde está barato. Cargá el precio de góndola de lo que comprás y te mostramos el precio real en cada súper, ya con la mejor promo de tu billetera.</p>
-  <div class="note" id="pp-sync"></div>
-  <label>Comparar entre</label><p class="muted" style="margin:2px 0 0">Arranca con tu súper de siempre y los que marcaste en 1. Mis datos. Tocá para sacar o sumar.</p>
-  <div class="chips" id="pp-stores"></div>
-  <div class="form" style="max-width:560px">
-    <label>Con la promo de<select id="pp-when"><option value="best">El mejor día de los próximos 7</option><option value="hoy">Hoy</option></select></label>
-  </div>
+  <h2>Mi lista de compras</h2>
+  <p>Buscá arriba lo que necesitás (por ejemplo <b>yerba 1 kg</b>) y tocá <b>Sumar</b>. Acá te decimos dónde conviene comprar cada cosa y cuánto ahorrás.</p>
+  <div class="row wrapr" style="margin-bottom:14px"><button class="btn" type="button" id="go-q">Buscar un producto</button><a class="btn ghost" href="https://forms.gle/Jz2GEnb8ZBDMnoc5A" target="_blank" rel="noopener">Compartir un precio con todos</a></div>
+  <p class="muted" id="cm-st"></p>
   <div class="grid2">
     <div>
+      <h3>Lo que sumaste</h3>
+      <div id="pp-list" style="display:grid;gap:12px"></div>
+      <details style="margin-top:14px"><summary class="sm" style="cursor:pointer;min-height:44px;display:flex;align-items:center">¿No está en el buscador? Agregalo a mano</summary>
+        <div class="row wrapr" style="margin-top:8px"><input id="pp-new" placeholder="Ej.: Yerba Cheek 1 kg" style="max-width:300px"><button class="btn ghost" id="pp-add" type="button">Agregar</button></div>
+        <p class="muted">Después escribí el precio que viste en cada súper.</p>
+      </details>
+    </div>
+    <div>
       <div class="fig" id="pp-fig"></div>
-      <h3>Total por súper (precio real)</h3>
+      <h3>Total por súper</h3>
       <div class="card"><div class="bars" id="pp-bars"></div></div>
       <h3 style="margin-top:18px">Tu compra ideal</h3>
       <div id="pp-plan" class="sm"></div>
-    </div>
-    <div>
-      <div class="note" style="margin-top:0"><b>¿Viste un precio en el súper?</b> Compartilo con todos: en un día aparece en la app para todas las familias.<div style="margin-top:8px"><a class="btn" href="https://forms.gle/Jz2GEnb8ZBDMnoc5A" target="_blank" rel="noopener">Compartir un precio con todos</a></div><div class="muted" id="cm-st" style="margin-top:6px"></div></div>
-      <h3>Buscar precios</h3>
-      <p class="muted" id="of-st">Cargando los precios oficiales…</p>
-      <div class="row wrapr" style="margin-bottom:10px"><input id="of-q" placeholder="Ej.: yerba, aceite girasol, sidra" style="max-width:320px" disabled aria-label="Buscar productos en precios oficiales y de la comunidad"></div>
-      <div id="cm-res" style="display:grid;gap:10px;margin-bottom:10px"></div>
-      <div id="of-res" style="display:grid;gap:10px;margin-bottom:24px"></div>
-      <h3>Tus productos</h3>
-      <div class="row wrapr" style="margin-bottom:12px"><input id="pp-new" placeholder="Agregar producto (ej.: Yerba 1 kg)" style="max-width:300px"><button class="btn ghost" id="pp-add" type="button">Agregar</button></div>
-      <div id="pp-list" style="display:grid;gap:12px"></div>
-      <p class="muted" style="margin-top:14px">Para consultar precios oficiales antes de salir: <a href="https://www.preciosclaros.gob.ar" target="_blank" rel="noopener">Precios Claros</a>.</p>
+      <label style="margin-top:18px">Comparar entre</label><p class="muted" style="margin:2px 0 0">Arranca con tu súper de siempre y los que marcaste en 1. Mis datos.</p>
+      <div class="chips" id="pp-stores"></div>
+      <div class="form" style="max-width:420px"><label>Con la promo de<select id="pp-when"><option value="best">El mejor día de los próximos 7</option><option value="hoy">Hoy</option></select></label></div>
+      <div class="note" id="pp-sync"></div>
     </div>
   </div>
+  <div hidden><p id="of-st"></p><input id="of-q" disabled><div id="cm-res"></div><div id="of-res"></div></div>
 </div></section>
 
 <section class="view band" id="v-super"><div class="wrap">
@@ -519,7 +516,7 @@ const CUO=[
 const cuoOn=d=>CUO.filter(c=>has(c.req)&&c.days.includes(d.getDay())&&(!c.d||(d>=ld(c.d)&&d<=ld(c.e))));
 const BR=['YPF','Shell','Axion','Puma','Gulf','Dapsa'];
 const PR0={YPF:{super:2045,premium:2258},Shell:{super:2189,premium:2494},Axion:{super:2179,premium:2480},Puma:{super:2110,premium:2413},Gulf:{super:1597,premium:1825},Dapsa:{super:1245,premium:1471}};
-const LOCAL={'Vital':{u:'https://www.vital.com.ar/promociones/',k:'Supermayorista Vital'},'Cheek':{u:'https://www.google.com/search?q='+encodeURIComponent('Cheek mayorista Resistencia promociones'),k:'Cheek supermercado mayorista'},'Cucher Mercados':{u:'https://www.cuchermercados.com.ar/',k:'Cuchermercados'}};
+const LOCAL={'Vital':{u:'https://www.vital.com.ar/promociones/',k:'Supermayorista Vital'},'Cheek':{u:'https://www.google.com/search?q='+encodeURIComponent('Cheek mayorista Resistencia promociones'),k:'Cheek supermercado mayorista'},'Cucher Mercados':{u:'https://www.cuchermercados.com.ar/',k:'Cuchermercados'},'El Indio':{u:'https://www.google.com/search?q='+encodeURIComponent('El Indio Supermercados Fontana Chaco'),k:'El Indio Supermercados'},'Neto':{u:'https://www.google.com/search?q='+encodeURIComponent('Supermercados Neto Fontana Chaco'),k:'Supermercados Neto'}};
 const CH=[...new Set(P.filter(p=>p.cat===S).flatMap(p=>p.st).concat(Object.keys(LOCAL),['La Anónima']))];
 const allP=()=>P.concat((st.my||[]).map(m=>Object.assign({grp:m.id,seg:'',fuel:'all',reg:'',unk:false,nx:false,mine:true},m)));
 const CAT={almacen:'Almacén y dulces',bebidas:'Bebidas',carnes:'Carnes',fiambres:'Fiambres',frescos:'Frescos',regalos:'Regalos',deco:'Deco y descartables'};
@@ -527,7 +524,7 @@ const ITEMS0=[['Pan dulce','almacen'],['Turrón y garrapiñadas','almacen'],['Bu
 const EV=[{d:'2026-12-09',e:'2026-12-16',t:'Provincia Compras: hasta 24 cuotas sin interés para Navidad',req:'provincia'},{d:'2026-12-19',e:'2026-12-23',t:'Cuenta DNI Especial Navidad: 25% y hasta 6 cuotas en jugueterías, bazar, deco, indumentaria, deportes, farmacias, perfumerías y ópticas (35% si cobrás haberes en Provincia)',req:'provincia'},{d:'2026-12-22',e:'2026-12-29',t:'Provincia Compras: hasta 18 cuotas sin interés para Reyes',req:'provincia'},{d:'2026-12-18',e:'2026-12-31',t:'Fiestas con Tuya (Chaco): 4 cuotas sin interés con 10% de bonificación sin tope, o 6 y 12 cuotas, en regalos, indumentaria, juguetes, perfumería, óptica y hogar. Alimentos en 3 cuotas',req:'tuya'},{d:'2026-12-24',t:'Nochebuena',k:1},{d:'2026-12-25',t:'Navidad',k:1},{d:'2026-12-31',t:'Fin de año',k:1},{d:'2027-01-01',t:'Año Nuevo',k:1},{d:'2027-01-05',t:'Jornada de Reyes de Provincia: 25% y hasta 6 cuotas (35% con haberes en Provincia)',req:'provincia'},{d:'2027-01-06',t:'Día de Reyes',k:1}];
 
 const KEY='radar-ahorro-v1';
-const DEF={sample:true,w:['nacion','provincia','mp','santander','visa','mastercard','ypf'],seg:{sorpresa:true},region:'pba',nx:'inicial',car:{fuel:'super',liters:120,tank:45,usual:'YPF',brands:Object.fromEntries(BR.map(b=>[b,b!=='Gulf'&&b!=='Dapsa'])),prices:PR0},sup:{budget:450000,trips:2,chains:Object.fromEntries(CH.map(c=>[c,!['La Reina','Josimar','Átomo','Cheek','Cucher Mercados'].includes(c)]))},fest:{mode:'nav',items:ITEMS0},zone:{prov:'Provincia de Buenos Aires',loc:''},places:[],onlyMine:false,ws:0,my:[],pp:{prods:['Aceite de girasol 1,5 L','Leche entera 1 L','Yerba mate 1 kg','Azúcar 1 kg','Harina 000 1 kg','Fideos secos 500 g','Arroz 1 kg','Gaseosa cola 2,25 L','Papel higiénico x4','Detergente 750 ml','Carne picada 1 kg','Huevos x12'],prices:{},stores:[],when:'best'},log:[],cu:{price:300000,disc:10,n:6,total:300000,inf:2.5}};
+const DEF={sample:true,w:['nacion','provincia','mp','santander','visa','mastercard','ypf'],seg:{sorpresa:true},region:'pba',nx:'inicial',car:{fuel:'super',liters:120,tank:45,usual:'YPF',brands:Object.fromEntries(BR.map(b=>[b,b!=='Gulf'&&b!=='Dapsa'])),prices:PR0},sup:{budget:450000,trips:2,chains:Object.fromEntries(CH.map(c=>[c,!['La Reina','Josimar','Átomo','Cheek','Cucher Mercados','El Indio','Neto'].includes(c)]))},fest:{mode:'nav',items:ITEMS0},zone:{prov:'Provincia de Buenos Aires',loc:''},places:[],onlyMine:false,ws:0,my:[],pp:{prods:[],prices:{},stores:[],when:'best'},log:[],cu:{price:300000,disc:10,n:6,total:300000,inf:2.5}};
 let st;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');st=structuredClone(DEF);for(const k in s)st[k]=s[k]}catch(e){st=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -640,7 +637,7 @@ function renderHead(){
   else{let nb=null;for(let i=1;i<7;i++){const d=addD(T0,i),x=supToday(d,E)[0];if(x&&(!nb||val(x)>val(nb.p)))nb={d,p:x}}
     play=nb?'Hoy no hay promo de súper para vos. Esperá al <b>'+DN[nb.d.getDay()]+'</b>: '+nb.p.pct+'% en '+esc(chainsOn(nb.p).join(' / ')):'Hoy no hay promos de súper para tu billetera';}
   const usual=+st.car.prices[st.car.usual]?.[st.car.fuel]||0;
-  const fav=st.sup.fav;let fv='';if(fav){let nb=null;for(let i=0;i<7&&!nb;i++){const d=addD(T0,i),x=supToday(d,E).find(p=>p.st.includes(fav));if(x)nb={d,p:x,i}}fv='<div class="line">Tu súper de siempre, <b>'+esc(fav)+'</b>: '+(nb?(nb.i===0?'hoy':DN[nb.d.getDay()]+' '+nb.d.getDate())+' tiene <b>'+nb.p.pct+'%</b> con '+esc(who(nb.p)):'sin promos para tu billetera esta semana. Mirá Comparar precios.')+'</div>'}
+  const fav=st.sup.fav;let fv='';if(fav){let nb=null;for(let i=0;i<7&&!nb;i++){const d=addD(T0,i),x=supToday(d,E).find(p=>p.st.includes(fav));if(x)nb={d,p:x,i}}fv='<div class="line">Tu súper de siempre, <b>'+esc(fav)+'</b>: '+(nb?(nb.i===0?'hoy':DN[nb.d.getDay()]+' '+nb.d.getDate())+' tiene <b>'+nb.p.pct+'%</b> con '+esc(who(nb.p)):'sin promos para tu billetera esta semana. Probá el buscador de arriba.')+'</div>'}
   const fl=f0?'Nafta hoy: '+esc(f0.b)+(f0.p?' con '+esc(who(f0.p))+(f0.p.id==='p1'?' (de 0 a 6 h)':''):' sin promo')+' a <b>'+fmt(f0.eff)+'</b> el litro'+(usual?' (tu estación habitual: '+fmt(usual)+')':''):'Configurá tus banderas en la pestaña Nafta.';
   if(!isDone()){$('#hero').innerHTML='<div><div class="k">Bienvenido</div><div class="play">Empezá por <b>tus datos</b>: bancos, billeteras y tarjetas</div><div class="line">Son 8 pasos cortos. Con eso la app te dice qué día, dónde y cuánto gastar.</div></div><div style="align-self:center"><a class="btn" href="#empezar" style="font-size:18px;padding:14px 22px">Empezar: paso 1 de 8</a></div>';return}
   $('#hero').innerHTML='<div><div class="k">'+esc(dlabel(T0).replace(/^./,c=>c.toUpperCase()))+'</div><div class="play">'+play+'</div><div class="line">'+fl+'</div>'+fv+'</div><div><div class="k">Ahorro posible hasta fin de mes con tu billetera</div><div class="save">'+fmt(fp.save+sp.save)+'</div><div class="line">'+fmt(sp.save)+' en el súper (sobre '+fmt(sp.spent)+') y '+fmt(fp.save)+' en '+Math.round(fp.lit)+' litros de nafta. <a href="#empezar" style="color:#dff1f7">Cambiar mis datos</a></div></div>';
@@ -763,11 +760,11 @@ function renderTools(){
 }
 
 const PROVS=['Ciudad de Buenos Aires','Provincia de Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Santiago del Estero','Tierra del Fuego','Tucumán'];
-const REGCH={'Cheek':['Chaco'],'Cucher Mercados':['Chaco','Corrientes'],'La Reina':['Santa Fe'],'Átomo':['Mendoza','San Juan','San Luis'],'Josimar':['Mendoza']};
+const REGCH={'El Indio':['Chaco'],'Neto':['Chaco'],'Cheek':['Chaco'],'Cucher Mercados':['Chaco','Corrientes'],'La Reina':['Santa Fe'],'Átomo':['Mendoza','San Juan','San Luis'],'Josimar':['Mendoza']};
 const mq=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function zoneTxt(){return[st.zone.loc,st.zone.prov].filter(Boolean).join(', ')}
 const KIND=c=>BR.includes(c)?'estación de servicio '+c:LOCAL[c]?LOCAL[c].k:({'Carnicerías y granjas':'carnicería','Ferias bonaerenses':'feria o mercado','Farmacias y perfumerías':'farmacia'}[c]||'supermercado '+c.replace(' Maxi',' Maxi mayorista'));
-const NEA=['Vital','Cheek','Cucher Mercados','Carrefour','Carrefour Maxi','Carrefour online','ChangoMás','Vea','La Anónima'];
+const NEA=['Vital','Cheek','Cucher Mercados','El Indio','Neto','Carrefour','Carrefour Maxi','Carrefour online','ChangoMás','Vea','La Anónima'];
 function setProv(v){st.zone.prov=v;st.region=v==='Provincia de Buenos Aires'?'pba':v==='Ciudad de Buenos Aires'?'caba':'otra';for(const[c,ps]of Object.entries(REGCH))st.sup.chains[c]=ps.includes(v);
   if(v==='Chaco'||v==='Corrientes'){for(const c of CH)st.sup.chains[c]=NEA.includes(c)||(c==='Cucher Mercados');if(v==='Corrientes')st.sup.chains['Cheek']=false}}
 function promosFor(c,E){return E.filter(p=>p.st.includes(c)&&(p.cat===S||p.fuel==='all'||p.fuel===st.car.fuel)).sort((a,b)=>b.pct-a.pct)}
@@ -783,7 +780,8 @@ function ppStores(){const L=(st.pp.stores||[]).filter(c=>CH.includes(c));if(L.le
   const pref=st.zone.prov==='Chaco'?['Carrefour Maxi','ChangoMás','La Anónima','Vital','Cheek']:['Coto','Carrefour','Día','ChangoMás'];return pref.filter(c=>chainOk(c)).concat(CH.filter(c=>chainOk(c)&&!pref.includes(c)&&!NOSUP.includes(c)&&c!=='Carrefour online')).slice(0,4)}
 function bestFor(sto){const E=PLAN.E;let b=null;const n=st.pp.when==='hoy'?1:7;
   for(let i=0;i<n;i++){const d=addD(T0,i);for(const p of supToday(d,E))if(p.st.includes(sto)&&(!b||p.pct>b.p.pct))b={d,p}}return b}
-function ppProds(){const L=[...st.pp.prods];for(const k in SH){const pr=k.split('|')[0];if(!L.includes(pr)&&!(st.pp.hid||[]).includes(pr))L.push(pr)}return L}
+const OLDDEF=['Aceite de girasol 1,5 L','Leche entera 1 L','Yerba mate 1 kg','Azúcar 1 kg','Harina 000 1 kg','Fideos secos 500 g','Arroz 1 kg','Gaseosa cola 2,25 L','Papel higiénico x4','Detergente 750 ml','Carne picada 1 kg','Huevos x12'];
+function ppProds(){const L=st.pp.prods.filter(pr=>!OLDDEF.includes(pr)||Object.keys(st.pp.prices).some(k=>k.startsWith(pr+'|')));for(const k in SH){const pr=k.split('|')[0];if(!L.includes(pr)&&!(st.pp.hid||[]).includes(pr))L.push(pr)}return L}
 function renderPrecios(){
   const ae=document.activeElement,aid=ae&&ae.id,aval=ae&&ae.value;
   const S0=ppStores(),PR=ppProds(),B=Object.fromEntries(S0.map(x=>[x,bestFor(x)]));
@@ -791,20 +789,20 @@ function renderPrecios(){
   $('#pp-stores').innerHTML=CH.filter(c=>!NOSUP.includes(c)&&c!=='Carrefour online').map(c=>'<button type="button" class="chip" data-pps="'+esc(c)+'" aria-pressed="'+S0.includes(c)+'">'+esc(c)+'</button>').join('');
   $('#pp-when').value=st.pp.when||'best';
   const eff=(v,x)=>v*(1-(B[x]?B[x].p.pct:0)/100);
-  $('#pp-list').innerHTML=PR.map((pr,i)=>{const vals=S0.map(x=>{const g=getP(pr,x);return{x,g:g&&!g.off?g.p:0,e:g?eff(g.p,x):0,off:g&&g.off,has:!!g}}),pos=vals.filter(v=>v.has),mn=pos.length?Math.min(...pos.map(v=>v.e)):0;
-    return '<article class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(pr)+'</h3><button class="btn ghost" type="button" data-ppdel="'+i+'" aria-label="Quitar '+esc(pr)+'">Quitar</button></div>'+vals.map((v,j)=>'<div class="row" style="margin-top:8px;gap:10px"><span style="flex:1 1 7em">'+esc(v.x)+'</span><input type="number" min="0" inputmode="decimal" id="pp-'+i+'-'+j+'"'+(v.off?' placeholder="'+esc(String(Math.round(getP(pr,v.x).p)))+(getP(pr,v.x).com?' (comunidad)':' (oficial)')+'"':'')+' data-ppi="'+i+'" data-ppj="'+j+'" value="'+(v.g||'')+'" placeholder="Precio $" style="flex:0 1 8.5em" aria-label="Precio de '+esc(pr)+' en '+esc(v.x)+'"><span style="flex:0 0 7.5em;text-align:right" class="sm">'+(v.has?'<b'+(v.e===mn&&pos.length>1?' style="color:var(--acc)"':'')+'>'+fmt(v.e)+'</b>'+(v.off?'<div class="muted">'+(getP(pr,v.x).com?'comunidad':'oficial')+'</div>':'')+(v.e===mn&&pos.length>1?'<div class="muted">más barato</div>':B[v.x]?'<div class="muted">con '+B[v.x].p.pct+'%</div>':''):'<span class="muted">sin precio</span>')+'</span></div>').join('')+'</article>'}).join('')||'<p class="muted">Agregá productos para comparar.</p>';
+  $('#pp-list').innerHTML=!PR.length?'<div class="card"><b>Tu lista está vacía.</b><p class="sm" style="margin:6px 0 0">Tocá <b>Buscar un producto</b>, escribí por ejemplo <b>leche 1 litro</b> y en el que te guste tocá <b>Sumar</b>.</p></div>':PR.map((pr,i)=>{const vals=S0.map(x=>{const g=getP(pr,x);return{x,g:g&&!g.off?g.p:0,e:g?eff(g.p,x):0,off:g&&g.off,has:!!g}}),pos=vals.filter(v=>v.has),mn=pos.length?Math.min(...pos.map(v=>v.e)):0;
+    return '<article class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(pr)+'</h3><button class="btn ghost" type="button" data-ppdel="'+i+'" aria-label="Quitar '+esc(pr)+'">Quitar</button></div>'+vals.map((v,j)=>'<div class="row" style="margin-top:8px;gap:10px"><span style="flex:1 1 7em">'+esc(v.x)+'</span><input type="number" min="0" inputmode="decimal" id="pp-'+i+'-'+j+'"'+(v.off?' placeholder="'+esc(String(Math.round(getP(pr,v.x).p)))+(getP(pr,v.x).com?' (comunidad)':' (oficial)')+'"':'')+' data-ppi="'+i+'" data-ppj="'+j+'" value="'+(v.g||'')+'" placeholder="Precio $" style="flex:0 1 8.5em" aria-label="Precio de '+esc(pr)+' en '+esc(v.x)+'"><span style="flex:0 0 7.5em;text-align:right" class="sm">'+(v.has?'<b'+(v.e===mn&&pos.length>1?' style="color:var(--acc)"':'')+'>'+fmt(v.e)+'</b>'+(v.off?'<div class="muted">'+(getP(pr,v.x).com?'comunidad':'oficial')+'</div>':'')+(v.e===mn&&pos.length>1?'<div class="muted">más barato</div>':B[v.x]?'<div class="muted">con '+B[v.x].p.pct+'%</div>':''):'<span class="muted">sin precio</span>')+'</span></div>').join('')+'</article>'}).join('');
   // totals per store with tope
   const tot=S0.map(x=>{let g=0,n=0;for(const pr of PR){const v=getP(pr,x);if(v){g+=v.p;n++}}const b=B[x];const disc=b?Math.min(g*b.p.pct/100,b.p.tope||Infinity):0;return{x,g,n,e:g-disc,b}});
   const full=tot.filter(t=>t.n===PR.length&&t.n);
   const best={};let split=0,cnt=0;for(const pr of PR){let m=null;for(const x of S0){const v=getP(pr,x);if(v){const e=eff(v.p,x);if(!m||e<m.e)m={x,e}}}if(m){(best[m.x]=best[m.x]||[]).push(pr);split+=m.e;cnt++}}
   const priced=tot.filter(t=>t.n),mx=Math.max(1,...priced.map(t=>t.e));
-  $('#pp-bars').innerHTML=priced.length?priced.sort((a,b)=>a.e-b.e).map((t,k)=>'<div class="r'+(k===0?' best':'')+'"><span>'+esc(t.x)+'</span><div><div class="t"><i style="width:'+Math.max(6,t.e/mx*100).toFixed(1)+'%"></i></div><div class="muted">'+t.n+' de '+PR.length+' precios'+(t.b?' · '+t.b.p.pct+'% con '+esc(who(t.b.p))+' el '+esc(short(t.b.d)):' · sin promo')+'</div></div><b>'+fmt(t.e)+'</b></div>').join(''):'<p class="muted">Cargá precios en al menos un súper para ver el total.</p>';
+  $('#pp-bars').innerHTML=priced.length?priced.sort((a,b)=>a.e-b.e).map((t,k)=>'<div class="r'+(k===0?' best':'')+'"><span>'+esc(t.x)+'</span><div><div class="t"><i style="width:'+Math.max(6,t.e/mx*100).toFixed(1)+'%"></i></div><div class="muted">'+t.n+' de '+PR.length+' precios'+(t.b?' · '+t.b.p.pct+'% con '+esc(who(t.b.p))+' el '+esc(short(t.b.d)):' · sin promo')+'</div></div><b>'+fmt(t.e)+'</b></div>').join(''):'<p class="muted">Sumá productos desde el buscador para ver el total por súper.</p>';
   const SP=S0.filter(x=>PR.some(pr=>getP(pr,x))),CM=PR.filter(pr=>SP.length>1&&SP.every(x=>getP(pr,x)));
   const ct=SP.map(x=>{const g=CM.reduce((a,pr)=>a+getP(pr,x).p,0),b=B[x];return g-(b?Math.min(g*b.p.pct/100,b.p.tope||Infinity):0)});
   const csplit=CM.reduce((a,pr)=>a+Math.min(...SP.map(x=>eff(getP(pr,x).p,x))),0);
   const worst=CM.length?Math.max(...ct)-csplit:0,bestOne=CM.length?Math.min(...ct)-csplit:0;
-  $('#pp-fig').innerHTML='<div><span class="muted">Comprando cada cosa donde sale menos</span><span class="big">'+(cnt?fmt(split):'$0')+'</span></div>'+(CM.length?'<div><span class="muted">Ahorro contra comprar todo en el más caro</span><b>'+fmt(worst)+'</b></div><div><span class="muted">Contra todo en el más barato</span><b>'+fmt(Math.max(0,bestOne))+'</b></div><div class="muted" style="align-self:center">Sobre '+CM.length+' productos con precio en todos los súper elegidos.</div>':'<div class="muted" style="align-self:center">Cargá el mismo producto en 2 o más súper para ver cuánto ahorrás.</div>');
-  $('#pp-plan').innerHTML=Object.keys(best).length?Object.entries(best).map(([x,L])=>'<div class="card" style="margin-bottom:10px"><b>'+esc(x)+'</b>'+(B[x]?' · '+esc(short(B[x].d))+' con '+B[x].p.pct+'% ('+esc(who(B[x].p))+')'+(B[x].p.tope?'<div class="muted">Gastá hasta '+fmt(ideal(B[x].p))+' para no pasarte del tope.</div>':''):'<div class="muted">Sin promo para tu billetera: igual es lo más barato.</div>')+'<div style="margin-top:6px">'+L.map(esc).join(', ')+'</div></div>').join('')+(Object.keys(best).length>2?'<p class="muted">Si no te da el tiempo para ir a tantos lugares, mirá el total por súper: la barra rosa es la mejor opción comprando todo en un solo lugar.</p>':''):'<p class="muted">Todavía no hay precios cargados.</p>';
+  $('#pp-fig').innerHTML='<div><span class="muted">Comprando cada cosa donde sale menos</span><span class="big">'+(cnt?fmt(split):'$0')+'</span></div>'+(CM.length?'<div><span class="muted">Ahorro contra comprar todo en el más caro</span><b>'+fmt(worst)+'</b></div><div><span class="muted">Contra todo en el más barato</span><b>'+fmt(Math.max(0,bestOne))+'</b></div><div class="muted" style="align-self:center">Sobre '+CM.length+(CM.length===1?' producto':' productos')+' con precio en todos los súper elegidos.</div>':'<div class="muted" style="align-self:center">Sumá productos desde el buscador para ver cuánto ahorrás.</div>');
+  $('#pp-plan').innerHTML=Object.keys(best).length?Object.entries(best).map(([x,L])=>'<div class="card" style="margin-bottom:10px"><b>'+esc(x)+'</b>'+(B[x]?' · '+esc(short(B[x].d))+' con '+B[x].p.pct+'% ('+esc(who(B[x].p))+')'+(B[x].p.tope?'<div class="muted">Gastá hasta '+fmt(ideal(B[x].p))+' para no pasarte del tope.</div>':''):'<div class="muted">Sin promo para tu billetera: igual es lo más barato.</div>')+'<div style="margin-top:6px">'+L.map(esc).join(', ')+'</div></div>').join('')+(Object.keys(best).length>2?'<p class="muted">Si no te da el tiempo para ir a tantos lugares, mirá el total por súper: la barra rosa es la mejor opción comprando todo en un solo lugar.</p>':''):'<p class="muted">Cuando sumes productos, acá te decimos qué llevar de cada súper.</p>';
   if(aid&&aid.startsWith('pp-')&&$('#'+aid)){const el=$('#'+aid);el.focus();if(aval!==undefined&&el.value!==aval)el.value=aval}
 }
 const USE_DB=false;
@@ -818,7 +816,9 @@ const USE_DB=false;
 })();
 let OFF=null,COMM=null;
 const ckey=x=>norm(String(x)).replace(/[^A-Z0-9]+/g,'');
-(async()=>{try{const r=await fetch('precios-comunidad.json',{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta||{};COMM={meta:m,items:a.slice(1).map(x=>Object.assign(x,{n0:norm(x.d+' '+x.s+' '+(x.l||'')),k:ckey(x.d)}))};
+const skey=x=>ckey(x).replace(/SUPERMERCADOS?|SUPERMAYORISTA|MAYORISTA|HIPER|SUPER|MERCADOS?/g,'');
+function canon(n){const k=skey(n);if(!k)return n;const c=CH.find(x=>skey(x)===k);return c||n}
+(async()=>{try{const r=await fetch('precios-comunidad.json',{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta||{};COMM={meta:m,items:a.slice(1).map(x=>(x.s=canon(x.s),x)).map(x=>Object.assign(x,{n0:norm(x.d+' '+x.s+' '+(x.l||'')),k:ckey(x.d)}))};
   $('#cm-st').textContent=COMM.items.length?COMM.items.length+(COMM.items.length===1?' precio compartido':' precios compartidos')+' por la comunidad (actualizado '+String(m.actualizado||'').split(' ')[0].split('-').reverse().join('/')+').':'Todavía no hay precios de la comunidad: ¡sé el primero en compartir uno!';
   $('#of-q').disabled=false;renderPrecios();renderOff();renderQ()}catch(e){$('#cm-st').textContent=''}})();
 function comP(pr,sto){if(!COMM)return null;const k=ckey(pr);let b=null;for(const x of COMM.items)if(x.k===k&&x.s===sto&&(!b||x.f>b.f))b=x;return b?{p:b.p,at:0,off:1,com:1}:null}
@@ -935,6 +935,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='z-add'){const n=$('#z-name').value.trim();if(!n)return;st.places.push({n,ch:$('#z-kind').value,a:$('#z-addr').value.trim()});$('#z-name').value='';$('#z-addr').value='';touch()}
   else if(t.id==='w-next'){if((st.ws||0)>=WST.length-1){st.done=true;save();location.hash='#cerca';return}st.ws=(st.ws||0)+1;save();renderWiz();window.scrollTo(0,$('#v-empezar').offsetTop-60)}
   else if(t.id==='w-prev'){st.ws=Math.max(0,(st.ws||0)-1);save();renderWiz();window.scrollTo(0,$('#v-empezar').offsetTop-60)}
+  else if(t.id==='go-q'){window.scrollTo({top:0});$('#q0').focus()}
   else if(d.qadd!==undefined){const r=QROWS[+d.qadd];if(r){const n=r.d.slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);if(r.src==='o'){st.pp.link=st.pp.link||{};st.pp.link[n]=r.key}const S0=ppStores();if(CH.includes(r.s)&&!S0.includes(r.s)&&S0.length<6)st.pp.stores=S0.concat(r.s);save();renderPrecios();t.textContent='Sumado ✓'}}
   else if(d.cmadd!==undefined){const x=COMM&&COMM.last&&COMM.last[+d.cmadd];if(x){const n=x.d.slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);const S0=ppStores();if(!S0.includes(x.s)&&S0.length<6)st.pp.stores=S0.concat(x.s);save();renderPrecios();t.textContent='Sumado a tu lista'}}
   else if(d.offadd){const x=OFF&&OFF.ix[d.offadd];if(x){const n=(x.d).slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.link=st.pp.link||{};st.pp.link[n]=x.e;st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);
