@@ -799,7 +799,7 @@ const USE_DB=false;
 let OFF=null,COMM=null;
 const ckey=x=>norm(String(x)).replace(/[^A-Z0-9]+/g,'');
 (async()=>{try{const r=await fetch('precios-comunidad.json',{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta||{};COMM={meta:m,items:a.slice(1).map(x=>Object.assign(x,{n0:norm(x.d+' '+x.s+' '+(x.l||'')),k:ckey(x.d)}))};
-  $('#cm-st').textContent=COMM.items.length?COMM.items.length+' precios compartidos por la comunidad (actualizado '+String(m.actualizado||'').split(' ')[0].split('-').reverse().join('/')+').':'Todavía no hay precios de la comunidad: ¡sé el primero en compartir uno!';
+  $('#cm-st').textContent=COMM.items.length?COMM.items.length+(COMM.items.length===1?' precio compartido':' precios compartidos')+' por la comunidad (actualizado '+String(m.actualizado||'').split(' ')[0].split('-').reverse().join('/')+').':'Todavía no hay precios de la comunidad: ¡sé el primero en compartir uno!';
   $('#of-q').disabled=false;renderPrecios();renderOff()}catch(e){$('#cm-st').textContent=''}})();
 function comP(pr,sto){if(!COMM)return null;const k=ckey(pr);let b=null;for(const x of COMM.items)if(x.k===k&&x.s===sto&&(!b||x.f>b.f))b=x;return b?{p:b.p,at:0,off:1,com:1}:null}
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
