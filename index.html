@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radar de ahorro familiar</title>
-<meta name="claude:search" content="App de ahorro para familias argentinas que cruza los bancos, tarjetas y billeteras del usuario con las promociones de supermercados y estaciones de servicio de diciembre 2026. Dice qué día y dónde cargar nafta y hacer las compras, busca comercios con promo en la zona del usuario, guarda sus lugares cercanos y permite cargar promos de cadenas locales, compara precios de góndola entre supermercados con la promo aplicada, incluidos precios oficiales de Resistencia, arma un plan de cargas y de compras que aprovecha los topes de reintegro, planifica las compras de las Fiestas, compara cuotas contra contado y lleva un registro de reintegros. Tablero móvil celeste con acentos rosa, al estilo de un comparador de descuentos bancarios.">
+<meta name="claude:search" content="App de ahorro para familias argentinas que cruza los bancos, tarjetas y billeteras del usuario con las promociones de supermercados y estaciones de servicio de diciembre 2026. Tiene un buscador de precios (escribís "yerba 1 kg" y ves la lista de más barato a más caro). Dice qué día y dónde cargar nafta y hacer las compras, busca comercios con promo en la zona del usuario, guarda sus lugares cercanos y permite cargar promos de cadenas locales, compara precios de góndola entre supermercados con la promo aplicada, incluidos precios oficiales de Resistencia, arma un plan de cargas y de compras que aprovecha los topes de reintegro, planifica las compras de las Fiestas, compara cuotas contra contado y lleva un registro de reintegros. Tablero móvil celeste con acentos rosa, al estilo de un comparador de descuentos bancarios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -49,6 +49,22 @@ input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border
     <h1>Radar de ahorro familiar</h1>
   </div>
   <p class="sub">Cruza tus bancos, tarjetas y billeteras con las promos de súper y nafta de diciembre 2026, y te dice qué día, dónde y cuánto gastar para llevarte el reintegro completo.</p>
+  <style>
+.qbox{margin:6px 0 16px;max-width:760px}
+.qbox input{font-size:20px;min-height:58px;padding:12px 18px;border:2.5px solid var(--acc);border-radius:16px;background:var(--card)}
+.qr{display:grid;gap:0;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.qr .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
+.qr .it:first-of-type{border-top:0}
+.qr .pr{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:700;text-align:right}
+.qr .it.top .pr{color:var(--acc)}
+.qr .hd{padding:10px 14px;background:var(--bg);font-size:14px}
+</style>
+  <div class="qbox" role="search">
+    <label for="q0" class="muted" style="font-weight:600">Buscá un producto y mirá dónde está más barato</label>
+    <input id="q0" type="search" placeholder="Ej.: yerba 1 kg, aceite girasol 1.5 l, leche" autocomplete="off" aria-describedby="q0-st">
+    <div class="muted" id="q0-st" style="margin-top:4px">Precios de los súper de Resistencia y de la comunidad, con las promos de tu billetera.</div>
+    <div id="q0-res"></div>
+  </div>
   <div class="cd" id="cd"></div>
   <div class="stale" id="stale">Las promos cargadas son de diciembre 2026. Si ya pasó ese mes, pueden no estar vigentes.</div>
   <section class="hero" id="hero" aria-live="polite"></section>
@@ -804,11 +820,11 @@ let OFF=null,COMM=null;
 const ckey=x=>norm(String(x)).replace(/[^A-Z0-9]+/g,'');
 (async()=>{try{const r=await fetch('precios-comunidad.json',{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta||{};COMM={meta:m,items:a.slice(1).map(x=>Object.assign(x,{n0:norm(x.d+' '+x.s+' '+(x.l||'')),k:ckey(x.d)}))};
   $('#cm-st').textContent=COMM.items.length?COMM.items.length+(COMM.items.length===1?' precio compartido':' precios compartidos')+' por la comunidad (actualizado '+String(m.actualizado||'').split(' ')[0].split('-').reverse().join('/')+').':'Todavía no hay precios de la comunidad: ¡sé el primero en compartir uno!';
-  $('#of-q').disabled=false;renderPrecios();renderOff()}catch(e){$('#cm-st').textContent=''}})();
+  $('#of-q').disabled=false;renderPrecios();renderOff();renderQ()}catch(e){$('#cm-st').textContent=''}})();
 function comP(pr,sto){if(!COMM)return null;const k=ckey(pr);let b=null;for(const x of COMM.items)if(x.k===k&&x.s===sto&&(!b||x.f>b.f))b=x;return b?{p:b.p,at:0,off:1,com:1}:null}
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
 (async()=>{try{const r=await fetch('precios-chaco.json');if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta,ix={};for(const x of a.slice(1)){x.n=norm(x.d+' '+x.m);ix[x.e]=x}
-  OFF={meta:m,ix,items:a.slice(1)};$('#of-q').disabled=false;
+  OFF={meta:m,ix,items:a.slice(1)};setTimeout(renderQ,0);$('#of-q').disabled=false;
   $('#of-st').textContent='Precios de góndola informados por los súper a la Secretaría de Comercio el '+m.fecha.split('-').reverse().join('/')+' en Resistencia: '+Object.keys(m.sucursales).join(', ')+'. Vital, Cheek y Cucher no los informan: cargalos vos abajo. Se suman las promos de tu billetera.';
   renderPrecios();renderOff()}catch(e){$('#of-st').textContent='No se pudieron cargar los precios oficiales en esta vista.'}})();
 function renderOff(){
@@ -823,6 +839,30 @@ function renderOff(){
   const B={};
   $('#of-res').innerHTML=L.map(x=>{const rows=Object.entries(x.p).map(([sto,v])=>{if(!(sto in B))B[sto]=bestFor(sto);const base=v[1]&&v[1]<v[0]?v[1]:v[0],b=B[sto],e=base*(1-(b?b.p.pct:0)/100);return{sto,v,base,e,b}}).sort((a,b)=>a.e-b.e);
     return '<article class="card"><b>'+esc(x.d)+'</b><div class="muted">'+esc(x.m)+'</div>'+rows.map((r,k)=>'<div class="row" style="justify-content:space-between;margin-top:6px"><span>'+esc(r.sto)+(r.v[1]&&r.v[1]<r.v[0]?' <span class="pill">'+esc(r.v[2]?r.v[2].slice(0,28):'promo')+'</span>':'')+(r.b?' <span class="muted">· '+r.b.p.pct+'% '+esc(short(r.b.d))+'</span>':'')+'</span><span'+(k===0?' style="color:var(--acc);font-weight:700"':'')+'>'+fmt(r.e)+(r.e<r.v[0]?' <s class="muted">'+fmt(r.v[0])+'</s>':'')+'</span></div>').join('')+'<button class="btn ghost" type="button" data-offadd="'+esc(x.e)+'" style="margin-top:8px">Sumar a mi lista</button></article>'}).join('')||'<p class="muted">No encontramos ese producto. Probá con menos palabras.</p>';
+}
+const UN={KG:['g',1000],KGS:['g',1000],KILO:['g',1000],KILOS:['g',1000],GRAMOS:['g',1],GRS:['g',1],GR:['g',1],G:['g',1],LITRO:['ml',1000],LITROS:['ml',1000],LTS:['ml',1000],LT:['ml',1000],L:['ml',1000],ML:['ml',1],CC:['ml',1],CM3:['ml',1]};
+const QRX=/(\d+(?:[.,]\d+)?)\s*(KILOS?|KGS?|GRAMOS|GRS?|G|LITROS?|LTS?|L|ML|CC|CM3)(?![A-Z])/;
+function qty(t){const m=QRX.exec(t);if(!m)return null;const u=UN[m[2]];return u?{u:u[0],v:Math.round(parseFloat(m[1].replace(',','.'))*u[1])}:null}
+const STOP=new Set(['X','DE','DEL','LA','EL','LOS','LAS','EN','Y','POR','PARA']);
+let QROWS=[];
+function qsearch(raw){
+  const q=norm(raw.trim());if(q.length<2)return null;
+  const qq=qty(q),rest=qq?q.replace(QRX,' '):q,w=rest.split(/\s+/).filter(t=>t&&!STOP.has(t));
+  const okQ=t=>{if(!qq)return true;const iq=qty(t);return iq&&iq.u===qq.u&&Math.abs(iq.v-qq.v)<=qq.v*0.01};
+  const rows=[],B={};const bf=x=>(x in B)?B[x]:(B[x]=CH.includes(x)?bestFor(x):null);
+  if(OFF)for(const x of OFF.items){if(!w.every(t=>x.n.includes(t))||!okQ(x.n))continue;
+    for(const[sto,v]of Object.entries(x.p)){const base=v[1]&&v[1]<v[0]?v[1]:v[0],b=bf(sto);rows.push({d:x.d,m:x.m,s:sto,lista:v[0],e:base*(1-(b?b.p.pct:0)/100),sp:v[1]&&v[1]<v[0]?(v[2]||'oferta del súper'):'',b,src:'o',key:x.e})}}
+  if(COMM)COMM.items.forEach((x,i)=>{if(!w.every(t=>x.n0.includes(t))||!okQ(norm(x.d)))return;const b=bf(x.s);rows.push({d:x.d,m:'',s:x.s,l:x.l,lista:x.p,e:x.p*(1-(b?b.p.pct:0)/100),b,src:'c',key:i,n:x.n,c:x.c,f:x.f})});
+  rows.sort((a,b)=>a.e-b.e);return rows;
+}
+function renderQ(){
+  const raw=$('#q0').value,rows=qsearch(raw);
+  if(!rows){$('#q0-res').innerHTML='';return}
+  if(!OFF&&!COMM){$('#q0-res').innerHTML='<p class="muted">Cargando precios…</p>';return}
+  QROWS=rows.slice(0,40);
+  if(!rows.length){$('#q0-res').innerHTML='<div class="qr"><div class="hd">No encontramos "'+esc(raw)+'". Probá con menos palabras (por ejemplo solo <b>yerba</b>) o sin la cantidad. ¿Lo viste en algún súper? <a href="https://forms.gle/Jz2GEnb8ZBDMnoc5A" target="_blank" rel="noopener">Compartí el precio</a>.</div></div>';return}
+  const mine=c=>CH.includes(c)&&chainOk(c);
+  $('#q0-res').innerHTML='<div class="qr"><div class="hd"><b>'+rows.length+' precios</b>, de más barato a más caro, ya con la mejor promo de tu billetera en los próximos 7 días.'+(rows.length>40?' Mostramos los 40 más baratos: escribí la marca o la cantidad para achicar la lista.':'')+'</div>'+QROWS.map((r,i)=>'<div class="it'+(i===0?' top':'')+'"><div><b>'+esc(r.d)+'</b>'+(r.m?' <span class="muted">'+esc(r.m)+'</span>':'')+'<div class="sm">'+esc(r.s)+(r.l?' · '+esc(r.l):'')+(mine(r.s)?' <span class="pill">Tu súper</span>':'')+(r.src==='c'?' <span class="pill">'+(r.c?'Informado por el comercio':'Comunidad')+'</span>':'')+'</div><div class="muted">'+[r.sp?esc(r.sp.slice(0,40)):'',r.b?esc(r.b.p.pct+'% con '+who(r.b.p)+' el '+short(r.b.d)):'',r.src==='c'?'visto el '+esc(r.f.split('-').reverse().join('/'))+(r.n>1?', confirmado por '+r.n:''):''].filter(Boolean).join(' · ')+'</div></div><div><div class="pr">'+fmt(r.e)+'</div>'+(r.e<r.lista-1?'<div class="muted" style="text-align:right"><s>'+fmt(r.lista)+'</s></div>':'')+(r.src==='o'||CH.includes(r.s)?'<button class="btn ghost" type="button" data-qadd="'+i+'" style="min-height:36px;padding:4px 10px;margin-top:4px;font-size:14px">Sumar</button>':'')+'</div></div>').join('')+'</div>';
 }
 let MD=new Set();
 function renderMy(){
@@ -895,6 +935,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='z-add'){const n=$('#z-name').value.trim();if(!n)return;st.places.push({n,ch:$('#z-kind').value,a:$('#z-addr').value.trim()});$('#z-name').value='';$('#z-addr').value='';touch()}
   else if(t.id==='w-next'){if((st.ws||0)>=WST.length-1){st.done=true;save();location.hash='#cerca';return}st.ws=(st.ws||0)+1;save();renderWiz();window.scrollTo(0,$('#v-empezar').offsetTop-60)}
   else if(t.id==='w-prev'){st.ws=Math.max(0,(st.ws||0)-1);save();renderWiz();window.scrollTo(0,$('#v-empezar').offsetTop-60)}
+  else if(d.qadd!==undefined){const r=QROWS[+d.qadd];if(r){const n=r.d.slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);if(r.src==='o'){st.pp.link=st.pp.link||{};st.pp.link[n]=r.key}const S0=ppStores();if(CH.includes(r.s)&&!S0.includes(r.s)&&S0.length<6)st.pp.stores=S0.concat(r.s);save();renderPrecios();t.textContent='Sumado ✓'}}
   else if(d.cmadd!==undefined){const x=COMM&&COMM.last&&COMM.last[+d.cmadd];if(x){const n=x.d.slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);const S0=ppStores();if(!S0.includes(x.s)&&S0.length<6)st.pp.stores=S0.concat(x.s);save();renderPrecios();t.textContent='Sumado a tu lista'}}
   else if(d.offadd){const x=OFF&&OFF.ix[d.offadd];if(x){const n=(x.d).slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.link=st.pp.link||{};st.pp.link[n]=x.e;st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);
     const S0=ppStores();const add=Object.keys(x.p).filter(sx=>!S0.includes(sx)&&CH.includes(sx));if(add.length&&S0.length<6)st.pp.stores=S0.concat(add).slice(0,6);save();renderPrecios();t.textContent='Sumado a tu lista'}}
@@ -932,6 +973,7 @@ document.addEventListener('change',e=>{
 });
 $('#p-q').addEventListener('input',renderPromos);
 let ot=0;$('#of-q').addEventListener('input',()=>{clearTimeout(ot);ot=setTimeout(renderOff,250)});
+let qt=0;$('#q0').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(renderQ,200)});
 let zt=0;$('#z-loc').addEventListener('input',()=>{clearTimeout(zt);zt=setTimeout(()=>{const v=$('#z-loc').value.trim();if(v!==st.zone.loc){st.zone.loc=v;touch()}},500)});
 function clearSample(){if(st.sample){W=new Set();st.seg={};st.sample=false;st.ws=0;st.w=[];save();all()}}
 window.addEventListener('hashchange',()=>{if(location.hash==='#empezar')clearSample();renderHead();route()});
