@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de ahorro familiar</title>
+<meta name="claude:search" content="App de ahorro para familias argentinas que cruza los bancos, tarjetas y billeteras del usuario con las promociones de supermercados y estaciones de servicio de diciembre 2026. Dice qué día y dónde cargar nafta y hacer las compras, busca comercios con promo en la zona del usuario, guarda sus lugares cercanos y permite cargar promos de cadenas locales, compara precios de góndola entre supermercados con la promo aplicada, incluidos precios oficiales de Resistencia, arma un plan de cargas y de compras que aprovecha los topes de reintegro, planifica las compras de las Fiestas, compara cuotas contra contado y lleva un registro de reintegros. Tablero móvil celeste con acentos rosa, al estilo de un comparador de descuentos bancarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0b3242);--line:light-dark(#b5d7e3,#21506296);--soft:light-dark(#3f6170,#9cc3d0);--acc:#ff2e7e;--deep:#06222e;--ice:#dff1f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.05;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(25px,3.4vw,36px)}h3{font-size:19px}
+p{margin:0 0 .8em}a{color:inherit}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.muted{color:var(--soft);font-size:14px}.sm{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:0}
+.head{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.head svg{flex:none}
+.head h1{margin:0}
+.sub{max-width:62ch;font-size:17px}
+.cd{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.cd span{background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.hero{background:var(--deep);color:var(--ice);border-radius:22px;padding:clamp(18px,3vw,34px);display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border:1px solid #21506296}
+.hero .k{font-size:14px;color:#9cc3d0;margin-bottom:6px}
+.hero .play{font-family:"Space Grotesk",sans-serif;font-size:clamp(30px,4.6vw,50px);line-height:1.05;margin-bottom:10px}
+.hero .play b{color:var(--acc);font-weight:700}
+.hero .save{font-family:"Space Grotesk",sans-serif;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--acc)}
+.hero .line{border-top:1px solid #21506296;padding-top:12px;margin-top:12px;font-size:15px}
+.stale{background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600;display:none}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="26" fill="#06222e"/><path d="M27 27 L27 6 A21 21 0 0 1 46 20 Z" fill="#ff2e7e" opacity=".85"/><circle cx="27" cy="27" r="14" fill="none" stroke="#dff1f7" stroke-width="1.5" opacity=".5"/><circle cx="27" cy="27" r="21" fill="none" stroke="#dff1f7" stroke-width="1.5" opacity=".35"/><path d="M15 21h4l3 11h12l3-8H21" fill="none" stroke="#dff1f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="36" r="2" fill="#dff1f7"/><circle cx="33" cy="36" r="2" fill="#dff1f7"/></svg>
+    <h1>Radar de ahorro familiar</h1>
+  </div>
+  <p class="sub">Cruza tus bancos, tarjetas y billeteras con las promos de súper y nafta de diciembre 2026, y te dice qué día, dónde y cuánto gastar para llevarte el reintegro completo.</p>
+  <div class="cd" id="cd"></div>
+  <div class="stale" id="stale">Las promos cargadas son de diciembre 2026. Si ya pasó ese mes, pueden no estar vigentes.</div>
+  <section class="hero" id="hero" aria-live="polite"></section>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);margin-top:18px}
+.tabs a{flex:none;padding:10px 15px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.grid2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:flex;gap:12px;align-items:center}.wrapr{flex-wrap:wrap;gap:6px}
+.pct{font-family:"Space Grotesk",sans-serif;font-size:36px;color:var(--acc);line-height:1;flex:none;font-weight:700}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
+.pill.hot{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip[aria-pressed=true]::before{content:"\2713  ";font-weight:700}
+.chip[aria-pressed=false]{opacity:.85}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.big{font-family:"Space Grotesk",sans-serif;font-size:clamp(36px,5vw,54px);line-height:1;color:var(--acc);font-weight:700}
+.fig{display:flex;flex-wrap:wrap;gap:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:10px 0 18px}
+.fig div{display:flex;flex-direction:column}
+.fig b{font-family:"Space Grotesk",sans-serif;font-size:28px;line-height:1.1}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:14px}
+label{font-size:14px;font-weight:600;display:block}
+label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.bars{display:grid;gap:8px}
+.bars .r{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.bars .t{height:22px;border-radius:6px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.bars .t i{display:block;height:100%;background:var(--ink)}
+.bars .r.best .t i{background:var(--acc)}
+.week{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr))}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.day.today{border:2px solid var(--acc)}
+.day h3{margin:0}
+.tl{display:grid;gap:0;border-left:3px solid var(--ink);margin-left:8px}
+.tl div{padding:6px 0 14px 18px;position:relative}
+.tl div::before{content:"";position:absolute;left:-9px;top:10px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.tl div.key::before{background:var(--acc);border-color:var(--acc)}
+.tl div.past{opacity:.5}
+.note{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin:12px 0}
+ol.tips{padding-left:1.2em;display:grid;gap:10px;max-width:75ch}
+.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:80px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:600}.stack td:empty{display:none}td.n{text-align:start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<nav class="tabs" id="tabs" aria-label="Secciones">
+  <a href="#empezar">1. Mis datos</a><a href="#cerca">2. Mi zona</a><a href="#hoy">3. Hoy</a><a href="#semana">Semana</a><a href="#precios">Comparar precios</a><a href="#super">Súper</a><a href="#nafta">Nafta</a><a href="#fiestas">Fiestas</a><a href="#asistente">Resumen</a><a href="#promos">Todas las promos</a><a href="#herramientas">Herramientas</a>
+</nav>
+
+<main>
+<div class="band" id="need" style="display:none;padding-bottom:0"><div class="wrap"><div class="note" style="margin:0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>Primero cargá tus datos.</b> Sin tus bancos y billeteras, los planes son de ejemplo.</span><a class="btn" href="#empezar">Empezar: paso 1 de 8</a></div></div></div>
+<section class="view band" id="v-empezar"><div class="wrap" style="max-width:900px">
+  <h2>Paso 1: cargá tus datos</h2><p class="muted">8 pasos cortos, en orden. Después elegís tu zona y listo. <a href="#billetera">Prefiero ver todo en una sola pantalla</a></p>
+  <p class="muted" id="w-pos"></p>
+  <div class="bars" style="margin-bottom:18px"><div class="t" style="height:12px;border-radius:6px;background:var(--card);border:1px solid var(--line);overflow:hidden"><i id="w-bar" style="display:block;height:100%;background:var(--acc)"></i></div></div>
+  <div id="w-body"></div>
+  <div class="row" style="justify-content:space-between;margin-top:22px;border-top:1px solid var(--line);padding-top:16px">
+    <button class="btn ghost" id="w-prev" type="button">Atrás</button>
+    <button class="btn" id="w-next" type="button">Siguiente</button>
+  </div>
+</div></section>
+
+<section class="view band" id="v-hoy"><div class="wrap">
+  <h2 id="hoy-t">Hoy</h2>
+  <p class="muted" id="hoy-s"></p>
+  <h3>Súper y almacén</h3>
+  <div class="grid" id="hoy-sup"></div>
+  <div id="hoy-cuo"></div>
+  <div class="note"><b>Ayudá a otras familias:</b> si ves un buen precio en el súper, <a href="https://forms.gle/Jz2GEnb8ZBDMnoc5A" target="_blank" rel="noopener">compartilo acá</a>. Lo publicamos en la app para todos.</div>
+  <h3 style="margin-top:26px">Nafta: precio real por litro hoy</h3>
+  <div class="card"><div class="bars" id="hoy-fu"></div><p class="muted" style="margin:10px 0 0">Precio efectivo = pizarra menos el reintegro. Ignora el tope; el plan de Nafta lo tiene en cuenta.</p></div>
+</div></section>
+
+<section class="view band" id="v-semana"><div class="wrap">
+  <h2>Tu semana de ahorro</h2>
+  <p class="muted">La mejor jugada de cada día para tu billetera, en súper y en nafta.</p>
+  <div class="week" id="wk"></div>
+  <div class="row wrapr" style="margin-top:16px">
+    <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+    <button class="btn ghost" id="cp" type="button">Copiar el plan</button>
+    <span class="muted" id="cp-s"></span>
+  </div>
+</div></section>
+
+<section class="view band" id="v-nafta"><div class="wrap">
+  <h2>Plan de cargas hasta fin de mes</h2>
+  <p class="muted">Repartimos tus litros entre días, banderas y promos para pagar el menor precio por litro sin pasarte de ningún tope.</p>
+  <div class="form">
+    <label>Combustible<select id="c-fuel"><option value="super">Nafta súper</option><option value="premium">Premium (Infinia, V-Power, Quantium)</option></select></label>
+    <label>Litros hasta fin de mes<input id="c-liters" type="number" min="0" inputmode="numeric"></label>
+    <label>Litros por carga (tanque)<input id="c-tank" type="number" min="5" inputmode="numeric"></label>
+    <label>Tu estación habitual<select id="c-usual"></select></label>
+  </div>
+  <div class="note" id="c-mine" style="display:none">Estás usando solo tus estaciones guardadas en Cerca mío.</div><label>Banderas que te quedan cerca</label>
+  <div class="chips" id="c-brands"></div>
+  <div class="grid2">
+    <div>
+      <div class="fig" id="c-fig"></div>
+      <div class="scroll"><table class="stack" id="c-plan"></table></div>
+    </div>
+    <div>
+      <h3>Precio efectivo más bajo por día de la semana</h3>
+      <div class="card"><div class="bars" id="c-wd"></div></div>
+      <h3 style="margin-top:20px">Pizarras de tu zona</h3>
+      <div class="scroll"><table id="c-prices"></table></div>
+      <p class="muted">Gulf y Dapsa suelen tener pizarras más bajas pero menos estaciones: activalas si tenés una cerca. Precios de referencia promedio CABA y GBA relevados a fines de septiembre 2026 (iProfesional); los premium de Shell y Axion son aproximados. Cambialos por los de tu estación.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-precios"><div class="wrap">
+  <h2>¿Dónde está más barato de verdad?</h2>
+  <p class="muted">Un 20% de descuento sobre un precio caro puede salir más que comprar sin promo donde está barato. Cargá el precio de góndola de lo que comprás y te mostramos el precio real en cada súper, ya con la mejor promo de tu billetera.</p>
+  <div class="note" id="pp-sync"></div>
+  <label>Comparar en</label>
+  <div class="chips" id="pp-stores"></div>
+  <div class="form" style="max-width:560px">
+    <label>Con la promo de<select id="pp-when"><option value="best">El mejor día de los próximos 7</option><option value="hoy">Hoy</option></select></label>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="fig" id="pp-fig"></div>
+      <h3>Total por súper (precio real)</h3>
+      <div class="card"><div class="bars" id="pp-bars"></div></div>
+      <h3 style="margin-top:18px">Tu compra ideal</h3>
+      <div id="pp-plan" class="sm"></div>
+    </div>
+    <div>
+      <div class="note" style="margin-top:0"><b>¿Viste un precio en el súper?</b> Compartilo con todos: en un día aparece en la app para todas las familias.<div style="margin-top:8px"><a class="btn" href="https://forms.gle/Jz2GEnb8ZBDMnoc5A" target="_blank" rel="noopener">Compartir un precio con todos</a></div><div class="muted" id="cm-st" style="margin-top:6px"></div></div>
+      <h3>Buscar precios</h3>
+      <p class="muted" id="of-st">Cargando los precios oficiales…</p>
+      <div class="row wrapr" style="margin-bottom:10px"><input id="of-q" placeholder="Ej.: yerba, aceite girasol, sidra" style="max-width:320px" disabled aria-label="Buscar productos en precios oficiales y de la comunidad"></div>
+      <div id="cm-res" style="display:grid;gap:10px;margin-bottom:10px"></div>
+      <div id="of-res" style="display:grid;gap:10px;margin-bottom:24px"></div>
+      <h3>Tus productos</h3>
+      <div class="row wrapr" style="margin-bottom:12px"><input id="pp-new" placeholder="Agregar producto (ej.: Yerba 1 kg)" style="max-width:300px"><button class="btn ghost" id="pp-add" type="button">Agregar</button></div>
+      <div id="pp-list" style="display:grid;gap:12px"></div>
+      <p class="muted" style="margin-top:14px">Para consultar precios oficiales antes de salir: <a href="https://www.preciosclaros.gob.ar" target="_blank" rel="noopener">Precios Claros</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-super"><div class="wrap">
+  <h2>Plan de compras del súper</h2>
+  <p class="muted">Decinos cuánto vas a gastar hasta fin de mes y en cuántas salidas por semana. Repartimos la plata en los días y cadenas con mayor reintegro, respetando topes y mínimos.</p>
+  <div class="form">
+    <label>Presupuesto hasta fin de mes ($)<input id="s-budget" type="number" min="0" step="1000" inputmode="numeric"></label>
+    <label>Salidas al súper por semana<select id="s-trips"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  </div>
+  <div class="note" id="s-mine" style="display:none">Estás usando solo tus lugares guardados en Cerca mío.</div><label>Cadenas y comercios que te quedan cerca</label><p class="muted" style="margin:2px 0 0">La Reina (Santa Fe), Josimar y Átomo (Cuyo) vienen apagadas: activalas si tenés una cerca.</p>
+  <div class="chips" id="s-chains"></div>
+  <div class="grid2">
+    <div><div class="fig" id="s-fig"></div><div class="scroll"><table class="stack" id="s-plan"></table></div></div>
+    <div><h3>Monto ideal por promo</h3><p class="muted">Gastar más que esto no suma reintegro: es el tope dividido el porcentaje.</p><div class="scroll"><table class="stack" id="s-ideal"></table></div></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-cerca"><div class="wrap">
+  <h2>Paso 2: tu zona y tus lugares</h2>
+  <p class="muted">Elegí tu zona y te mostramos dónde te conviene comprar y cargar con tu billetera. Cada botón abre Google Maps con la búsqueda armada cerca tuyo. La app no ve tu ubicación: solo usa la zona que escribís.</p>
+  <div class="form">
+    <label>Provincia<select id="z-prov"></select></label>
+    <label>Barrio o localidad<input id="z-loc" placeholder="Ej.: Lanús Oeste, Palermo, Rosario centro"></label>
+  </div>
+  <div class="row wrapr" style="margin-bottom:18px"><button type="button" class="chip" id="z-mine" aria-pressed="false">Armar los planes solo con mis lugares</button><span class="muted" id="z-mine-s"></span></div>
+  <div class="grid2">
+    <div>
+      <h3>Dónde te conviene en tu zona</h3>
+      <p class="muted" id="z-hint"></p>
+      <div class="grid" id="z-stores" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))"></div>
+    </div>
+    <div>
+      <h3>Mis lugares</h3>
+      <p class="muted">Guardá el súper, la carnicería o la estación que te quedan cerca. Los planes de Súper y Nafta te van a decir a cuál ir.</p>
+      <div class="form">
+        <label>Nombre o referencia<input id="z-name" placeholder="Ej.: Coto de Av. Mitre"></label>
+        <label>Tipo<select id="z-kind"></select></label>
+        <label>Dirección o esquina<input id="z-addr" placeholder="Ej.: Av. Mitre 1200"></label>
+      </div>
+      <button class="btn" id="z-add" type="button">Guardar lugar</button>
+      <div id="z-places" style="margin-top:14px;display:grid;gap:10px"></div>
+    </div>
+  </div>
+  <div class="card" id="m-box" style="margin-top:22px">
+    <h3>¿Viste una promo que no está? Cargala</h3>
+    <p class="muted">Sirve para cadenas de tu zona como Cheek, Vital o Cucher: copiá lo que dice el folleto o el cartel. Entra en tus planes como cualquier otra promo.</p>
+    <div class="form">
+      <label>Comercio<select id="m-st"></select></label>
+      <label>Otro comercio (si no está en la lista)<input id="m-st2" placeholder="Ej.: Supermercado El Tala"></label>
+      <label>Medio de pago<select id="m-req"></select></label>
+      <label>Descuento (%)<input id="m-pct" type="number" min="1" max="90" inputmode="numeric"></label>
+      <label>Tope de reintegro ($, vacío si no tiene)<input id="m-tope" type="number" min="0" inputmode="numeric"></label>
+      <label>El tope es por<select id="m-tt"><option value="mes">Mes</option><option value="sem">Semana</option><option value="compra">Compra</option></select></label>
+      <label>Compra mínima ($)<input id="m-min" type="number" min="0" inputmode="numeric"></label>
+      <label>Nota<input id="m-note" placeholder="Ej.: pagando con QR, no incluye carnes"></label>
+    </div>
+    <label>Días</label>
+    <div class="chips" id="m-days"></div>
+    <button class="btn" id="m-add" type="button">Guardar promo</button> <span class="muted" id="m-msg"></span>
+    <div id="m-list" style="margin-top:14px;display:grid;gap:8px"></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:22px;border-top:1px solid var(--line);padding-top:16px"><a class="btn" href="#hoy" id="z-done">Listo: ver mi día</a></div>
+</div></section>
+
+<section class="view band" id="v-fiestas"><div class="wrap">
+  <h2>Compras de las Fiestas</h2>
+  <p>La mesa navideña de 12 productos típicos cuesta <b>$115.853</b> en diciembre 2026, un 21% más que en 2025, según Focus Market. Lo que no se pudre conviene comprarlo ya; lo fresco, lo más cerca posible de la fecha.</p>
+  <div class="form" style="max-width:520px">
+    <label>Estoy armando<select id="f-mode"><option value="nav">Nochebuena (jueves 24)</option><option value="ano">Fin de año (jueves 31)</option></select></label>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>Tu lista con día y lugar sugeridos</h3>
+      <div class="scroll"><table class="stack" id="f-list"></table></div>
+      <div class="row wrapr" style="margin-top:10px"><input id="f-new" placeholder="Agregar algo a la lista" style="max-width:260px"><select id="f-newc" style="max-width:200px"></select><button class="btn ghost" id="f-add" type="button">Agregar</button></div>
+      <div class="fig" id="f-fig"></div>
+    </div>
+    <div>
+      <h3>Fechas clave</h3>
+      <div class="tl" id="f-tl"></div>
+      <h3 style="margin-top:18px">Extras del mes</h3>
+      <ul id="f-extra" class="sm"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-billetera"><div class="wrap">
+  <h2>Mi billetera</h2>
+  <div class="note" id="b-sample">Estás viendo una billetera de ejemplo. Lo más fácil es ir a <a href="#empezar">1. Mis datos</a> y seguir los 8 pasos; también podés marcar todo acá.</div>
+  <div id="b-ent"></div>
+  <h3>Tu situación</h3>
+  <div class="chips" id="b-seg"></div>
+  <div class="form">
+    <label>Tu zona<a class="btn ghost" href="#cerca" style="margin-top:4px;width:100%" id="b-zone">Elegir zona</a></label>
+    <label>Plan de Naranja X<select id="b-nx"><option value="inicial">Inicial</option><option value="turbo">Turbo</option><option value="epico">Épico</option></select></label>
+  </div>
+</div></section>
+
+<section class="view band" id="v-promos"><div class="wrap">
+  <h2>Todas las promos de diciembre</h2>
+  <div class="form">
+    <label>Rubro<select id="p-cat"><option value="">Todos</option><option value="super">Súper y almacén</option><option value="fuel">Combustible</option></select></label>
+    <label>Día<select id="p-day"><option value="">Cualquiera</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+    <label>Buscar<input id="p-q" placeholder="Coto, Galicia, YPF…"></label>
+    <label>Mostrar<select id="p-mine"><option value="1">Solo las de mi billetera</option><option value="">Todas</option></select></label>
+  </div>
+  <p class="muted" id="p-n"></p>
+  <div class="scroll"><table class="stack" id="p-tab"></table></div>
+  <h3 style="margin-top:24px">Cuotas sin interés con tu billetera</h3><ul class="sm" id="p-cuo"></ul>
+</div></section>
+
+<section class="view band" id="v-herramientas"><div class="wrap">
+  <div class="grid2">
+    <div>
+      <h2>¿Cuotas o contado?</h2>
+      <p class="muted">Con inflación, pagar en cuotas sin interés suele salir más barato que contado, salvo que el contado tenga un buen descuento.</p>
+      <div class="form">
+        <label>Precio de lista ($)<input id="q-price" type="number" min="0" inputmode="numeric"></label>
+        <label>Descuento pagando contado (%)<input id="q-disc" type="number" min="0" max="90" inputmode="decimal"></label>
+        <label>Cantidad de cuotas<input id="q-n" type="number" min="1" max="48" inputmode="numeric"></label>
+        <label>Total en cuotas ($)<input id="q-total" type="number" min="0" inputmode="numeric"></label>
+        <label>Inflación mensual estimada (%)<input id="q-inf" type="number" min="0" step="0.1" inputmode="decimal"></label>
+      </div>
+      <div class="card" id="q-out"></div>
+    </div>
+    <div>
+      <h2>Registro de reintegros</h2>
+      <p class="muted">Anotá cada compra con promo: calculamos lo que te devuelven y cuánto tope te queda en el mes.</p>
+      <div class="form">
+        <label>Fecha<input id="r-date" type="date"></label>
+        <label>Promo<select id="r-promo"></select></label>
+        <label>Monto pagado ($)<input id="r-amt" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <button class="btn" id="r-add" type="button">Anotar compra</button>
+      <div class="fig" id="r-fig"></div>
+      <div class="scroll"><table class="stack" id="r-tab"></table></div>
+      <div class="bars" id="r-topes" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:34px">Trucos que suman</h2>
+  <ol class="tips">
+    <li><b>Pagá como pide la promo.</b> Casi todos los reintegros exigen QR, MODO o la app de la petrolera; con la tarjeta física en el posnet muchas veces no entran.</li>
+    <li><b>Respetá el monto ideal.</b> Tope dividido porcentaje: pasado ese número, el resto lo pagás entero.</li>
+    <li><b>Topes semanales, compras semanales.</b> Si el tope es por semana conviene repartir; si es por mes, una compra grande.</li>
+    <li><b>Cada titular tiene su tope.</b> Si dos adultos de la casa tienen cuenta propia en el mismo banco, cada uno suele poder usar el suyo. Revisá las bases.</li>
+    <li><b>YPF de madrugada.</b> De 0 a 6 h hay 6% sin tope desde la App YPF, y 3% más en autodespacho.</li>
+    <li><b>El descuento más grande no siempre es el más barato.</b> Una bandera con pizarra más baja puede ganarle a un 20%; por eso la app compara precio por litro.</li>
+    <li><b>No compres de más por el mínimo.</b> Si te falta poco, completá con no perecederos que igual ibas a comprar.</li>
+    <li><b>Jubilados y ANSES:</b> hay 10% de lunes a jueves en varias cadenas, y Provincia suma 5% extra con Cuenta DNI.</li>
+    <li><b>Compará precio por kilo o litro</b> y probá segundas marcas; ahí suele estar la mitad del ahorro.</li>
+    <li><b>Compra en grupo:</b> dividí bultos de mayorista (Makro, Átomo) con familia o vecinos.</li>
+    <li><b>Controlá que llegue el reintegro.</b> Suele acreditarse días después: anotalo en el registro.</li>
+  </ol>
+  <p class="sm">Para comparar precios de góndola entre cadenas: <a href="https://www.preciosclaros.gob.ar" target="_blank" rel="noopener">Precios Claros</a> o el <a href="https://servidos.ar/comparador-precios-supermercados" target="_blank" rel="noopener">comparador de Servidos</a>, que usa la base pública SEPA.</p>
+  <h3 style="margin-top:24px">De dónde salen los datos</h3>
+  <p class="muted">Promos relevadas el 12/12/2026 de notas de <a href="https://www.elonce.com/sociedad/descuentos-en-combustibles-como-ahorrar-hasta-un-30-en-nafta-y-gasoil-en-diciembre.htm" target="_blank" rel="noopener">Elonce</a>, <a href="https://www.infozona.com.ar/descuentos-de-hasta-el-30-en-combustibles-como-combinar-apps-billeteras-y-tarjetas-este-mes/" target="_blank" rel="noopener">Infozona</a>, <a href="https://www.sitioandino.com.ar/economia/guia-los-descuentos-bancarios-diciembre-2026-supermercados-combustibles-y-farmacias-n5734792" target="_blank" rel="noopener">Sitio Andino</a>, <a href="https://derechadiario.com.ar/negocios-finanzas/dia-lanzo-promociones-diciembre-2026-descuentos-bancos-billeteras-virtuales" target="_blank" rel="noopener">Derecha Diario</a>, <a href="https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html" target="_blank" rel="noopener">Calcular Sueldo</a>, <a href="https://www.iprofesional.com/finanzas/471800-navidad-que-supermercados-ofrecen-descuentos-y-cuotas-para-comprar-las-fiestas" target="_blank" rel="noopener">iProfesional</a> <a href="https://chacodiapordia.com/fiestas-con-tuya-nbch-acompana-al-comercio-chaqueno-con-una-promocion-especial/" target="_blank" rel="noopener">Chaco Día por Día</a>, <a href="https://www.diariochaco.com/699378-tarjeta-tuya-cumple-12-anos-con-promociones-especiales-y-un-sorteo-de-12-millones" target="_blank" rel="noopener">Diario Chaco</a> y <a href="https://www.naranjax.com/blog/precios-canasta-navidena" target="_blank" rel="noopener">Naranja X / Focus Market</a>. Cuando dos fuentes no coinciden usamos la más detallada. Las condiciones cambian: confirmá siempre en la app de tu banco antes de pagar. Los topes marcados como estimados no fueron informados y se calculan como $10.000 por mes.</p>
+</div></section>
+
+<section class="view band" id="v-asistente"><div class="wrap" style="max-width:860px">
+  <h2>Tu resumen rápido</h2>
+  <p class="muted">Tocá una pregunta o escribí la tuya: te armamos al instante la mejor jugada de cada día de la semana con tu billetera, las cuotas sin interés de hoy y cuánto ahorrás si seguís los planes.</p>
+  <div class="chips" id="ai-ex"></div>
+  <label for="ai-q">Tu pregunta</label>
+  <textarea id="ai-q" rows="3" placeholder="Ej.: ¿Qué día me conviene hacer la compra grande para Navidad?"></textarea>
+  <div class="row" style="margin:10px 0 14px"><button class="btn" id="ai-go" type="button" disabled>Preguntar</button><span class="muted" id="ai-st">Conectando…</span></div>
+  <div class="out" id="ai-out">Acá aparece la respuesta.</div>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MNL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+const ENT=[['nacion','Banco Nación (BNA+)','Bancos'],['provincia','Provincia / Cuenta DNI','Bancos'],['ciudad','Banco Ciudad','Bancos'],['galicia','Galicia','Bancos'],['santander','Santander','Bancos'],['bbva','BBVA','Bancos'],['macro','Macro','Bancos'],['patagonia','Patagonia','Bancos'],['comafi','Comafi','Bancos'],['icbc','ICBC','Bancos'],['hipotecario','Hipotecario','Bancos'],['supervielle','Supervielle','Bancos'],['credicoop','Credicoop (Cabal)','Bancos'],['columbia','Banco Columbia','Bancos'],['delsol','Banco del Sol','Bancos'],['entrerios','Banco Entre Ríos','Bancos'],['carrefour','Carrefour Banco','Bancos'],['tuya','Tarjeta Tuya (Nuevo Banco del Chaco)','Bancos'],
+['mp','Mercado Pago','Billeteras virtuales'],['modo','MODO','Billeteras virtuales'],['naranjax','Naranja X','Billeteras virtuales'],['brubank','Brubank','Billeteras virtuales'],['uala','Ualá','Billeteras virtuales'],['prex','Prex','Billeteras virtuales'],['personalpay','Personal Pay','Billeteras virtuales'],
+['visa','Alguna tarjeta Visa','Tarjetas'],['mastercard','Alguna tarjeta Mastercard','Tarjetas'],
+['ypf','App YPF / ServiClub','Apps y programas'],['shellbox','Shell Box','Apps y programas'],['on','Axion ON','Apps y programas'],['pumapris','Puma Pris','Apps y programas'],['aca','Socio del ACA','Apps y programas'],['t365','Tarjeta 365','Apps y programas'],['cenco','Jumbo+ / Vea Ahorro','Apps y programas'],['clubln','Club La Nación','Apps y programas'],['micarrefour','Mi Carrefour','Apps y programas']];
+const EN=Object.fromEntries(ENT.map(e=>[e[0],e[1]]));
+const SEG=[['jub','Jubilado/a o pensionado/a'],['anses','Cobro una prestación de ANSES'],['sueldo','Cobro el sueldo en mi banco'],['sorpresa','Santander: suscripto a Sorpresa'],['selecta','Macro Selecta'],['visablack','BBVA Visa Black o Platinum'],['bbplus','Brubank Plus'],['bbultra','Brubank Ultra']];
+const SEGN={jub:'Jubilados',anses:'ANSES',sueldo:'cuenta sueldo',sorpresa:'Sorpresa',selecta:'Selecta',visablack:'Visa Black',bbplus:'Plus',bbultra:'Ultra'};
+const MODOB=['nacion','provincia','ciudad','galicia','santander','bbva','macro','patagonia','comafi','icbc','hipotecario','supervielle','credicoop','columbia','delsol','entrerios'];
+const NX={inicial:{pct:20,tope:3000},turbo:{pct:25,tope:9500},epico:{pct:30,tope:12000}};
+const TT={mes:'mes',sem:'semana',compra:'compra',dia:'día'};
+
+const P=[];let pid=0;
+const A=[0,1,2,3,4,5,6],LV=[1,2,3,4,5];
+function add(cat,st,req,days,pct,tope,tt,o){o=o||{};pid++;P.push({id:'p'+pid,cat,st:[].concat(st),req,days,pct,tope,tt,min:o.min||0,seg:o.seg||'',fuel:o.f||'all',reg:o.r||'',note:o.n||'',grp:o.g||('g'+pid),unk:!!o.u,nx:!!o.nx})}
+const F='fuel',S='super';
+const CMF='Vía MODO. Tope semanal de $3.000 a $10.000 según categoría.';
+add(F,'YPF',['ypf'],A,6,0,'',{n:'De 0 a 6 h pagando desde la App YPF. En autodespacho sumás 3% (9% en total).'});
+add(F,'YPF',['ypf'],[3],10,5000,'sem',{f:'premium',n:'Nafta Infinia pagando con dinero en cuenta de la App YPF.'});
+add(F,'YPF',['mastercard'],[1],10,6000,'sem',{min:35000,n:'Desde la App YPF con cualquier Mastercard: crédito, débito o prepaga.'});
+add(F,'YPF',['brubank'],[1],10,5000,'compra',{n:'Visa Brubank desde la App YPF. Tope por carga de $4.000 a $6.000 según plan.'});
+add(F,'YPF',['uala'],[1],10,5000,'compra',{n:'Tope por carga de $4.000 a $6.000.'});
+add(F,'YPF',['prex'],[1],10,5000,'compra',{n:'Tope por carga de $4.000 a $6.000.'});
+add(F,'YPF',['icbc'],[2],15,15000,'mes',{seg:'sueldo',n:'Cuenta sueldo ICBC, pagando con MODO.'});
+add(F,'YPF',['hipotecario'],[2],15,8000,'mes',{n:'Búho One Black o Platinum, Visa débito vía MODO.'});
+add(F,'YPF',['personalpay'],[2],10,10000,'mes',{u:1});
+add(F,'YPF',['macro'],[3],20,10000,'mes',{g:'macroypf',n:'Visa crédito Macro por QR de la app o MODO.'});
+add(F,'YPF',['macro'],[3],30,15000,'mes',{g:'macroypf',seg:'selecta',n:'Macro Selecta: tope de $15.000 a $90.000 según nivel.'});
+add(F,['YPF','Shell','Puma'],['bbva'],A,20,100000,'mes',{seg:'visablack',n:'Visa Black BBVA vía MODO, todos los días.'});
+add(F,'YPF',['santander'],[4],15,20000,'mes',{seg:'sorpresa',n:'Suscriptos a Sorpresa, con Visa crédito o débito desde la App YPF.'});
+add(F,'YPF',['patagonia'],[4],20,10000,'mes',{n:'Crédito Patagonia o MODO, en estaciones adheridas.'});
+add(F,['Shell','Axion'],['patagonia'],[4],25,10000,'mes',{seg:'sueldo',u:1,n:'Hasta 25% con cuenta sueldo Patagonia.'});
+add(F,'YPF',['nacion'],[5],25,13000,'mes',{n:'MODO BNA+ con QR y crédito Visa o Mastercard.'});
+add(F,['Shell','Axion','Puma'],['nacion'],[5],20,10000,'mes',{n:'MODO BNA+ con QR y crédito Visa o Mastercard.'});
+add(F,'YPF',['comafi'],[6],20,6000,'sem',{n:CMF});
+add(F,'Shell',['comafi'],[0],20,6000,'sem',{n:CMF});
+add(F,'Axion',['comafi'],[1],20,6000,'sem',{n:CMF});
+add(F,'Puma',['comafi'],[5],20,6000,'sem',{n:CMF});
+add(F,['YPF','Shell','Axion'],['ciudad'],[0],10,10000,'mes',{g:'ciuf',n:'Vía MODO o Buepp.'});
+add(F,['YPF','Shell','Axion'],['ciudad'],[0],20,20000,'mes',{g:'ciuf',seg:'sueldo|jub',n:'Cuenta sueldo o jubilados del Ciudad.'});
+add(F,'YPF',['aca'],A,5,18000,'mes',{n:'Socios del ACA en estaciones adheridas.'});
+add(F,'Shell',['shellbox'],[3],10,5000,'sem',{f:'premium',n:'V-Power pagando con Shell Box.'});
+add(F,'Shell',['t365'],LV,10,5000,'sem',{f:'premium',n:'V-Power con Tarjeta 365, de lunes a viernes.'});
+add(F,'Shell',['t365'],LV,5,2000,'sem',{f:'super',n:'Nafta súper con Tarjeta 365, de lunes a viernes.'});
+add(F,'Shell',['cenco'],[4],10,5000,'sem',{f:'premium',n:'V-Power vía Shell Box. 5% extra con crédito Cencopay.'});
+add(F,'Shell',['supervielle'],[0],20,10000,'mes',{u:1});
+add(F,'Axion',['on'],[1,5],10,10000,'mes',{f:'premium',n:'Quantium con App ON. Tope de $7.000 a $14.000 según nivel.'});
+add(F,'Axion',['on'],A,5,0,'',{f:'super',n:'Axion Súper desde 25 litros con App ON.'});
+add(F,'Axion',['brubank'],[2],10,10000,'mes',{u:1});
+add(F,'Axion',['brubank'],[5,6,0],20,5000,'sem',{seg:'bbplus',g:'bbax',n:'Brubank Plus. Tope por carga y por semana.'});
+add(F,'Axion',['brubank'],A,30,30000,'mes',{seg:'bbultra',g:'bbax',n:'Brubank Ultra. Máximo $6.000 por carga.'});
+add(F,'Axion',['delsol'],[4],20,10000,'mes',{u:1});
+add(F,'Axion',['galicia'],[5],20,10000,'mes',{u:1,n:'Hasta 20% según segmento.'});
+add(F,'Puma',['pumapris'],[3],10,0,'',{n:'Súper, Premium e Ion Diesel. Hasta 50 litros por día.'});
+add(F,'Puma',['galicia'],[1],15,10000,'mes',{u:1,n:'Hasta 15%, más 10% con sueldo en Galicia.'});
+add(F,'Puma',['santander'],[2],15,10000,'mes',{u:1});
+add(F,'Puma',['mp'],[5],10,5000,'mes',{n:'Dinero en cuenta de Mercado Pago.'});
+add(F,'Puma',['personalpay'],A,10,10000,'mes',{u:1,n:'Visa Personal Pay.'});
+add(F,'Gulf',['mp'],[2],10,10000,'mes',{u:1});
+add(F,'Gulf',['naranjax'],[6,0],10,3000,'compra',{n:'Tarjeta de crédito Naranja X.'});
+add(F,'Dapsa',['mp'],[3],10,6000,'mes',{min:60000,n:'Cargas desde $60.000.'});
+add(F,['YPF','Shell','Axion','Puma','Gulf','Dapsa'],['columbia'],[5],20,10000,'mes',{u:1,n:'En cualquier estación.'});
+
+add(S,'Coto',['comafi'],[2],35,0,'',{n:'Crédito o débito Comafi con MODO desde la app del banco, en sucursal. Online con Visa: tope $15.000 por compra.'});
+add(S,'Coto',['nacion'],[2],25,0,'',{n:'Visa crédito o débito vía MODO BNA+.'});
+add(S,'Coto',['macro'],[2],25,0,'',{n:'QR desde la app Macro o MODO.'});
+add(S,'Coto',[],[1,2,3,4],10,0,'',{seg:'jub|anses',n:'Beneficio ANSES. No incluye carnes, electro ni algunas marcas.'});
+add(S,'Carrefour',['clubln'],[1],15,0,'',{n:'No incluye electro ni carnicería.'});
+add(S,'Carrefour',['micarrefour'],[1,2,3],10,10000,'mes',{seg:'jub|anses',n:'Jubilados, ANSES o mayores de 60 con Mi Carrefour. No incluye carnicería ni huevos.'});
+add(S,'Carrefour',['carrefour'],[2],20,0,'',{n:'Tarjeta de crédito Carrefour Banco, en el momento. No incluye carnicería, huevos ni electro.'});
+add(S,'Carrefour',['patagonia'],[3],15,10000,'mes',{g:'patcf',n:'Débito o crédito Patagonia.'});
+add(S,'Carrefour',['patagonia'],[3],30,20000,'mes',{g:'patcf',seg:'sueldo',n:'Plan sueldo Singular. Plan sueldo Plus: 20% con tope $15.000.'});
+add(S,'Carrefour',['provincia'],[3],10,0,'',{min:20000,n:'Cuenta DNI con dinero en cuenta. 5% extra para jubilados de Provincia. En Maxi no se acumula.'});
+add(S,'Carrefour online',['carrefour'],[4],20,10000,'mes',{n:'Solo carrefour.com.ar, en un pago. Excluye carnes, frutas, verduras y ofertones.'});
+add(S,'Carrefour online',['mp'],[4],15,0,'',{n:'Solo carrefour.com.ar. Combinable con otras promos.'});
+add(S,'Carrefour',['carrefour'],[5],15,0,'',{n:'Cuenta Digital Carrefour Banco. Acumulable.'});
+add(S,'Carrefour Maxi',['mp'],[5],10,0,'',{n:'Dinero en cuenta de Mercado Pago.'});
+add(S,'Carrefour',['carrefour'],[6,0],10,0,'',{n:'Cuenta Digital Carrefour Banco. Acumulable.'});
+add(S,'Día',['provincia'],[1],10,0,'',{g:'dnidia',n:'Cuenta DNI con dinero en cuenta. 5% extra para jubilados (tope $5.000 por semana).'});
+add(S,'Día',['provincia'],[1,6],20,0,'',{g:'dnidia',n:'Cuenta DNI con Visa por NFC desde la app.'});
+add(S,'Día',[],[1],10,2000,'compra',{seg:'anses',n:'Tarjeta de débito de ANSES.'});
+add(S,'Día',['columbia'],[1,5],20,10000,'compra',{n:'Crédito Columbia. Vigente hasta el 31/03/2027.'});
+add(S,'Día',['ciudad'],[1,4],15,0,'',{r:'caba',n:'Solo locales de CABA.'});
+add(S,'Día',['naranjax'],[2],20,3000,'sem',{nx:1,n:'Según plan: Inicial 20% (tope $3.000 por semana), Turbo 25% ($9.500), Épico 30% ($12.000).'});
+add(S,'Día',['delsol'],[2],25,10000,'mes',{n:'Débito Banco del Sol.'});
+add(S,'Día',['credicoop'],[3],25,15000,'sem',{n:'Cabal Credicoop desde su app o MODO.'});
+add(S,'Día',['mp'],[3],10,0,'',{min:20000,n:'Dinero en cuenta, en los miércoles que indiquen las bases.'});
+add(S,'Día',['personalpay'],[4],15,0,'',{min:20000,n:'Visa Personal Pay por NFC o QR.'});
+add(S,'Día',['nacion'],[5,6],20,20000,'mes',{min:35000,g:'modoDia',n:'MODO BNA+ con Visa o Mastercard del Nación.'});
+add(S,'Día',['modo'],[5,6],20,20000,'mes',{min:35000,g:'modoDia',n:'MODO con débito o crédito de bancos adheridos. Tope por banco.'});
+add(S,'Día',['entrerios'],[6,0],50,25000,'mes',{n:'Visa crédito Banco Entre Ríos por NFC.'});
+add(S,'ChangoMás',['modo'],[1],20,25000,'mes',{min:75000,g:'cmlun',n:'MODO, presencial y online. Tope por banco.'});
+add(S,'ChangoMás',['macro'],[1],20,25000,'mes',{g:'cmlun',n:'Macro vía MODO.'});
+add(S,'ChangoMás',['santander'],[1],20,10000,'mes',{min:75000,u:1});
+add(S,'ChangoMás',['naranjax'],[2],20,3000,'sem',{nx:1,n:'Según plan: Inicial 20%, Turbo 25%, Épico 30%.'});
+add(S,['Jumbo','Disco','Vea','ChangoMás'],['supervielle'],[2],20,10000,'mes',{u:1});
+add(S,'ChangoMás',['patagonia'],[6],15,10000,'mes');
+add(S,'Jumbo',['macro'],[2,4],20,25000,'mes');
+add(S,'Jumbo',['santander'],[2,4],20,25000,'mes',{min:100000});
+add(S,['Jumbo','Disco','Vea'],[],[1,2,3,4],10,0,'',{seg:'jub|anses',n:'Beneficio ANSES, excepto electro. 20% en perfumería y limpieza.'});
+add(S,'Vea',['nacion'],[5],20,25000,'mes',{min:100000});
+add(S,'Vea',['macro'],[5],20,25000,'mes');
+add(S,'Vea',['santander'],[5],20,25000,'mes',{min:100000});
+add(S,'Makro',['nacion'],[4],20,20000,'mes');
+add(S,'Makro',['macro'],[4],20,20000,'mes');
+add(S,'Átomo',['nacion'],[3],20,25000,'mes');
+add(S,'Átomo',['macro'],[3],20,25000,'mes');
+add(S,'La Reina',['nacion'],[1,3],25,25000,'mes');
+add(S,'Josimar',['nacion'],[5],20,6000,'sem',{n:'En el local y online.'});
+add(S,'Carnicerías y granjas',['provincia'],LV,20,6000,'sem',{r:'pba',n:'Cuenta DNI en comercios de cercanía, también pescaderías. El tope se alcanza con $30.000.'});
+add(S,'Ferias bonaerenses',['provincia'],A,40,6000,'sem',{r:'pba',n:'Ferias y mercados bonaerenses con Cuenta DNI. El tope se alcanza con $15.000.'});
+add(S,'Farmacias y perfumerías',['provincia'],[3,4],10,0,'',{r:'pba',n:'Cuenta DNI.'});
+
+const CUO=[
+{req:'tuya',days:A,t:'Tuya: 3 cuotas sin interés en supermercados, despensas, verdulerías, carnicerías, panaderías y todo el rubro alimentos.'},
+{req:'tuya',days:[2,4],t:'Tuya: 3 cuotas sin interés en estaciones de servicio adheridas (martes y jueves).'},
+{req:'tuya',days:A,t:'Tuya: 3 y 6 cuotas sin interés en farmacias adheridas.'},
+{req:'tuya',days:A,d:'2026-12-18',e:'2026-12-31',t:'Fiestas con Tuya: 4 cuotas sin interés con 10% de bonificación sin tope, o 6 y 12 cuotas, en jugueterías, indumentaria, zapaterías, perfumerías, ópticas, joyerías, regalerías, bicicleterías y artículos para el hogar.'},
+{req:'mp',days:A,t:'Mercado Pago: hasta 3 cuotas sin interés con su tarjeta de crédito en Carrefour (desde $150.000) y Día (2 cuotas desde $50.000).'},
+{req:'naranjax',days:A,t:'Naranja X Plan Z: 3 cuotas sin interés en Día.'},
+{req:'carrefour',days:[6,0],t:'Carrefour Banco: 3 cuotas sin interés con su tarjeta de crédito.'}];
+const cuoOn=d=>CUO.filter(c=>has(c.req)&&c.days.includes(d.getDay())&&(!c.d||(d>=ld(c.d)&&d<=ld(c.e))));
+const BR=['YPF','Shell','Axion','Puma','Gulf','Dapsa'];
+const PR0={YPF:{super:2045,premium:2258},Shell:{super:2189,premium:2494},Axion:{super:2179,premium:2480},Puma:{super:2110,premium:2413},Gulf:{super:1597,premium:1825},Dapsa:{super:1245,premium:1471}};
+const LOCAL={'Vital':{u:'https://www.vital.com.ar/promociones/',k:'Supermayorista Vital'},'Cheek':{u:'https://www.google.com/search?q='+encodeURIComponent('Cheek mayorista Resistencia promociones'),k:'Cheek supermercado mayorista'},'Cucher Mercados':{u:'https://www.cuchermercados.com.ar/',k:'Cuchermercados'}};
+const CH=[...new Set(P.filter(p=>p.cat===S).flatMap(p=>p.st).concat(Object.keys(LOCAL),['La Anónima']))];
+const allP=()=>P.concat((st.my||[]).map(m=>Object.assign({grp:m.id,seg:'',fuel:'all',reg:'',unk:false,nx:false,mine:true},m)));
+const CAT={almacen:'Almacén y dulces',bebidas:'Bebidas',carnes:'Carnes',fiambres:'Fiambres',frescos:'Frescos',regalos:'Regalos',deco:'Deco y descartables'};
+const ITEMS0=[['Pan dulce','almacen'],['Turrón y garrapiñadas','almacen'],['Budín y confituras','almacen'],['Sidra o espumante','bebidas'],['Gaseosas y aguas','bebidas'],['Vino o cerveza','bebidas'],['Carne, cerdo o pollo','carnes'],['Fiambres y vitel toné','fiambres'],['Frutas, verduras y ensaladas','frescos'],['Helado y hielo','frescos'],['Regalos','regalos'],['Descartables y deco','deco']].map(([n,c])=>({n,c,pr:0}));
+const EV=[{d:'2026-12-09',e:'2026-12-16',t:'Provincia Compras: hasta 24 cuotas sin interés para Navidad',req:'provincia'},{d:'2026-12-19',e:'2026-12-23',t:'Cuenta DNI Especial Navidad: 25% y hasta 6 cuotas en jugueterías, bazar, deco, indumentaria, deportes, farmacias, perfumerías y ópticas (35% si cobrás haberes en Provincia)',req:'provincia'},{d:'2026-12-22',e:'2026-12-29',t:'Provincia Compras: hasta 18 cuotas sin interés para Reyes',req:'provincia'},{d:'2026-12-18',e:'2026-12-31',t:'Fiestas con Tuya (Chaco): 4 cuotas sin interés con 10% de bonificación sin tope, o 6 y 12 cuotas, en regalos, indumentaria, juguetes, perfumería, óptica y hogar. Alimentos en 3 cuotas',req:'tuya'},{d:'2026-12-24',t:'Nochebuena',k:1},{d:'2026-12-25',t:'Navidad',k:1},{d:'2026-12-31',t:'Fin de año',k:1},{d:'2027-01-01',t:'Año Nuevo',k:1},{d:'2027-01-05',t:'Jornada de Reyes de Provincia: 25% y hasta 6 cuotas (35% con haberes en Provincia)',req:'provincia'},{d:'2027-01-06',t:'Día de Reyes',k:1}];
+
+const KEY='radar-ahorro-v1';
+const DEF={sample:true,w:['nacion','provincia','mp','santander','visa','mastercard','ypf'],seg:{sorpresa:true},region:'pba',nx:'inicial',car:{fuel:'super',liters:120,tank:45,usual:'YPF',brands:Object.fromEntries(BR.map(b=>[b,b!=='Gulf'&&b!=='Dapsa'])),prices:PR0},sup:{budget:450000,trips:2,chains:Object.fromEntries(CH.map(c=>[c,!['La Reina','Josimar','Átomo','Cheek','Cucher Mercados'].includes(c)]))},fest:{mode:'nav',items:ITEMS0},zone:{prov:'Provincia de Buenos Aires',loc:''},places:[],onlyMine:false,ws:0,my:[],pp:{prods:['Aceite de girasol 1,5 L','Leche entera 1 L','Yerba mate 1 kg','Azúcar 1 kg','Harina 000 1 kg','Fideos secos 500 g','Arroz 1 kg','Gaseosa cola 2,25 L','Papel higiénico x4','Detergente 750 ml','Carne picada 1 kg','Huevos x12'],prices:{},stores:[],when:'best'},log:[],cu:{price:300000,disc:10,n:6,total:300000,inf:2.5}};
+let st;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');st=structuredClone(DEF);for(const k in s)st[k]=s[k]}catch(e){st=structuredClone(DEF)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let W=new Set(st.w);
+
+const T0=new Date();T0.setHours(0,0,0,0);
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const ld=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dlabel=d=>DN[d.getDay()]+' '+d.getDate()+' de '+MNL[d.getMonth()];
+const short=d=>DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+const rangeD=(a,b)=>{const r=[];for(let d=new Date(a);d<=b;d=addD(d,1))r.push(d);return r};
+const monthDays=()=>rangeD(T0,new Date(T0.getFullYear(),T0.getMonth()+1,0));
+const wk=d=>{const x=addD(d,-((d.getDay()+6)%7));return x.getMonth()+'-'+x.getDate()};
+const dkey=d=>d.getMonth()+'-'+d.getDate();
+
+const has=id=>id==='modo'?(W.has('modo')||MODOB.some(b=>W.has(b))):W.has(id);
+const segOk=s=>!s||s.split('|').some(k=>st.seg[k]);
+function elig(){
+  const L=allP().filter(p=>(p.req.length?p.req.some(x=>x==='_any'||has(x)):!!p.seg)&&segOk(p.seg)&&(!p.reg||st.region===p.reg)).map(p=>p.nx?Object.assign({},p,NX[st.nx]):p);
+  const b={};for(const p of L)if(!b[p.grp]||b[p.grp].pct<p.pct)b[p.grp]=p;
+  return Object.values(b);
+}
+const who=p=>p.req.length?p.req.map(r=>r==='_any'?'cualquier medio de pago':EN[r]).join(' o ')+(p.seg?' ('+p.seg.split('|').map(s=>SEGN[s]).join(' / ')+')':''):p.seg.split('|').map(s=>SEGN[s]).join(' / ');
+const topeTxt=p=>p.tope?fmt(p.tope)+' por '+TT[p.tt]+(p.unk?' (estimado)':''):'Sin tope';
+const ideal=p=>p.tope?p.tope/(p.pct/100):0;
+const daysTxt=p=>p.days.length===7?'Todos los días':p.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DS[d]).join(', ');
+const mineS=()=>st.onlyMine&&st.places.some(x=>CH.includes(x.ch));
+const mineF=()=>st.onlyMine&&st.places.some(x=>BR.includes(x.ch));
+const chainOk=c=>mineS()?(c==='Carrefour online'||st.places.some(x=>x.ch===c)):st.sup.chains[c]!==false;
+const brandOk=b=>mineF()?st.places.some(x=>x.ch===b):!!st.car.brands[b];
+const plc=c=>{const x=st.places.find(y=>y.ch===c);return x?' · '+x.n:''};
+const chainsOn=p=>p.st.filter(chainOk);
+
+function fuelOpts(d,E){
+  const c=st.car,f=c.fuel,wd=d.getDay(),o=[];
+  for(const b of BR){if(!brandOk(b))continue;const pr=+c.prices[b][f];if(!pr)continue;o.push({b,pr,eff:pr,p:null});
+    for(const p of E)if(p.cat===F&&p.st.includes(b)&&p.days.includes(wd)&&(p.fuel==='all'||p.fuel===f))o.push({b,pr,eff:pr*(1-p.pct/100),p})}
+  return o.sort((a,b)=>a.eff-b.eff);
+}
+const perTrip=()=>Math.max(20000,(+st.sup.budget||0)/Math.max(1,(+st.sup.trips||2)*Math.ceil(monthDays().length/7)));
+const val=p=>{const t=perTrip(),v=p.pct/100*Math.min(p.tope?ideal(p):Infinity,t);return p.min>t*1.6?v*.5:v};
+function supToday(d,E){const wd=d.getDay();return E.filter(p=>p.cat===S&&p.days.includes(wd)&&chainsOn(p).length).sort((a,b)=>val(b)-val(a)||b.pct-a.pct)}
+
+function fuelPlan(E){
+  const c=st.car,days=monthDays(),slots=[];
+  for(const d of days)for(const o of fuelOpts(d,E))slots.push(Object.assign({d},o));
+  slots.sort((a,b)=>a.eff-b.eff||a.d-b.d);
+  let rem=Math.max(0,+c.liters||0);const tank=Math.max(5,+c.tank||45),used={},topes={},loads=[];
+  for(const s of slots){
+    if(rem<0.5)break;const dk=dkey(s.d),free=tank-(used[dk]||0);if(free<1)continue;
+    let L=Math.min(rem,free),sv=0,k='';
+    if(s.p){const p=s.p;k=p.id+(p.tt==='sem'?'w'+wk(s.d):(p.tt==='compra'||p.tt==='dia')?'d'+dk:'');
+      const left=p.tope?(topes[k]??p.tope):Infinity;if(left<1)continue;
+      L=Math.min(L,left/(s.pr*p.pct/100));
+      if(p.min&&L*s.pr<p.min){const need=p.min/s.pr;if(need<=Math.min(rem,free))L=need;else continue}
+      if(L<5&&rem>5)continue;
+      sv=Math.min(L*s.pr*p.pct/100,left);if(p.tope)topes[k]=left-sv;}
+    used[dk]=(used[dk]||0)+L;rem-=L;loads.push({d:s.d,b:s.b,p:s.p,L,pay:L*s.pr,sv});
+  }
+  const lit=loads.reduce((a,x)=>a+x.L,0),cost=loads.reduce((a,x)=>a+x.pay-x.sv,0);
+  const base=lit*(+c.prices[c.usual]?.[c.fuel]||0);
+  loads.sort((a,b)=>a.d-b.d);
+  return{loads,lit,cost,base,save:Math.max(0,base-cost),rem};
+}
+
+function superPlan(E){
+  const s=st.sup,days=monthDays(),slots=[];
+  for(const d of days)for(const p of supToday(d,E))for(const ch of chainsOn(p))slots.push({d,ch,p});
+  slots.sort((a,b)=>val(b.p)-val(a.p)||b.p.pct-a.p.pct||a.d-b.d);
+  const weeks=Math.max(1,Math.ceil(days.length/7)),maxT=Math.max(1,(+s.trips||2)*weeks);
+  const budget=Math.max(0,+s.budget||0),per=budget/maxT;
+  let rem=budget;const trip={},topes={},buys=[];
+  for(const x of slots){
+    if(rem<1000)break;const dk=dkey(x.d);
+    if(trip[dk]&&trip[dk]!==x.ch)continue;if(!trip[dk]&&Object.keys(trip).length>=maxT)continue;
+    if(buys.some(b=>b.dk===dk))continue;
+    const p=x.p,k=p.id+(p.tt==='sem'?'w'+wk(x.d):(p.tt==='compra'||p.tt==='dia')?'d'+dk:'');
+    const left=p.tope?(topes[k]??p.tope):Infinity;if(left<1)continue;
+    let amt=Math.min(rem,Math.max(per,0),left/(p.pct/100));
+    if(p.min&&amt<p.min){if(p.min<=rem&&p.min<=per*1.6)amt=p.min;else continue}
+    if(amt<5000)continue;
+    const sv=Math.min(amt*p.pct/100,left);if(p.tope)topes[k]=left-sv;
+    trip[dk]=x.ch;rem-=amt;buys.push({d:x.d,dk,ch:x.ch,p,amt,sv});
+  }
+  buys.sort((a,b)=>a.d-b.d);
+  return{buys,save:buys.reduce((a,b)=>a+b.sv,0),spent:budget-rem,rem};
+}
+
+const NOSUP=['Ferias bonaerenses','Carnicerías y granjas','Farmacias y perfumerías'];
+function bestIn(from,to,E,c){
+  let best=null;
+  for(const d of rangeD(from,to)){if(d<T0)continue;
+    for(const p of supToday(d,E)){if(c==='carnes'&&/carn/i.test(p.note))continue;
+      const ch=chainsOn(p).filter(x=>c==='frescos'?x!=='Farmacias y perfumerías'&&x!=='Carnicerías y granjas':!NOSUP.includes(x));if(!ch.length)continue;
+      if(!best||val(p)>val(best.p))best={d,p,ch:ch[0]}}}
+  return best;
+}
+
+let PLAN={};
+function compute(){const E=elig();PLAN={E,fp:fuelPlan(E),sp:superPlan(E)}}
+
+function renderHead(){
+  const ns=ld('2026-12-24'),ny=ld('2026-12-31'),dd=x=>Math.round((x-T0)/864e5);
+  const a=[];if(dd(ns)>=0)a.push(dd(ns)===0?'Hoy es Nochebuena':'Faltan '+dd(ns)+' días para Nochebuena');if(dd(ny)>=0)a.push(dd(ny)===0?'Hoy es fin de año':'Faltan '+dd(ny)+' días para fin de año');
+  $('#cd').innerHTML=a.map(t=>'<span>'+esc(t)+'</span>').join('');
+  $('#stale').style.display=T0>ld('2026-12-31')?'block':'none';
+  const {E,fp,sp}=PLAN,s=supToday(T0,E),fo=fuelOpts(T0,E),f0=fo.find(o=>o.p)||fo[0];
+  let play;
+  if(s[0])play='Hoy: <b>'+s[0].pct+'%</b> en '+esc(chainsOn(s[0]).join(' / '))+' con '+esc(who(s[0]))+'<div style="font-size:.45em;margin-top:8px;color:#9cc3d0">Te devuelven hasta '+fmt(val(s[0]))+' en una compra de '+fmt(Math.min(s[0].tope?ideal(s[0]):Infinity,perTrip()))+'</div>';
+  else{let nb=null;for(let i=1;i<7;i++){const d=addD(T0,i),x=supToday(d,E)[0];if(x&&(!nb||val(x)>val(nb.p)))nb={d,p:x}}
+    play=nb?'Hoy no hay promo de súper para vos. Esperá al <b>'+DN[nb.d.getDay()]+'</b>: '+nb.p.pct+'% en '+esc(chainsOn(nb.p).join(' / ')):'Hoy no hay promos de súper para tu billetera';}
+  const usual=+st.car.prices[st.car.usual]?.[st.car.fuel]||0;
+  const fl=f0?'Nafta hoy: '+esc(f0.b)+(f0.p?' con '+esc(who(f0.p))+(f0.p.id==='p1'?' (de 0 a 6 h)':''):' sin promo')+' a <b>'+fmt(f0.eff)+'</b> el litro'+(usual?' (tu estación habitual: '+fmt(usual)+')':''):'Configurá tus banderas en la pestaña Nafta.';
+  if(!isDone()){$('#hero').innerHTML='<div><div class="k">Bienvenido</div><div class="play">Empezá por <b>tus datos</b>: bancos, billeteras y tarjetas</div><div class="line">Son 8 pasos cortos. Con eso la app te dice qué día, dónde y cuánto gastar.</div></div><div style="align-self:center"><a class="btn" href="#empezar" style="font-size:18px;padding:14px 22px">Empezar: paso 1 de 8</a></div>';return}
+  $('#hero').innerHTML='<div><div class="k">'+esc(dlabel(T0).replace(/^./,c=>c.toUpperCase()))+'</div><div class="play">'+play+'</div><div class="line">'+fl+'</div></div><div><div class="k">Ahorro posible hasta fin de mes con tu billetera</div><div class="save">'+fmt(fp.save+sp.save)+'</div><div class="line">'+fmt(sp.save)+' en el súper (sobre '+fmt(sp.spent)+') y '+fmt(fp.save)+' en '+Math.round(fp.lit)+' litros de nafta. <a href="#empezar" style="color:#dff1f7">Cambiar mis datos</a></div></div>';
+}
+
+function pcard(p){const id=ideal(p);return '<article class="card"><div class="row"><span class="pct">'+p.pct+'%</span><div><h3 style="margin:0">'+esc(chainsOn(p).join(' · ')||p.st.join(' · '))+'</h3><div class="muted">'+esc(who(p))+'</div></div></div><p class="sm" style="margin:10px 0">'+esc(p.note||'Consultá condiciones en la app.')+'</p><div class="row wrapr"><span class="pill">'+esc(topeTxt(p))+'</span>'+(p.min?'<span class="pill">Mínimo '+fmt(p.min)+'</span>':'')+(id?'<span class="pill hot">Monto ideal '+fmt(id)+'</span>':'')+'</div></article>'}
+
+function fuelBars(el,o,lab){
+  if(!o.length){el.innerHTML='<p class="muted">Marcá al menos una bandera en la pestaña Nafta.</p>';return}
+  const mx=Math.max(...o.map(x=>x.v)),mn=Math.min(...o.map(x=>x.v));
+  el.innerHTML=o.map(x=>'<div class="r'+(x.v===mn?' best':'')+'"><span>'+esc(x.l)+'</span><div><div class="t"><i style="width:'+Math.max(6,x.v/mx*100).toFixed(1)+'%"></i></div><div class="muted">'+esc(x.s)+'</div></div><b>'+fmt(x.v)+'</b></div>').join('');
+}
+
+function renderHoy(){
+  const {E}=PLAN,s=supToday(T0,E);
+  $('#hoy-t').textContent='Hoy, '+dlabel(T0);
+  $('#hoy-s').textContent=s.length?s.length+' promos de súper aplican a tu billetera hoy.':'Hoy no hay promos de súper para tu billetera. Mirá la pestaña Semana.';
+  {const c=cuoOn(T0);$('#hoy-cuo').innerHTML=c.length?'<h3 style="margin-top:26px">Cuotas sin interés hoy</h3><ul class="sm">'+c.map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':''}
+  $('#hoy-sup').innerHTML=s.slice(0,9).map(pcard).join('')||'<p class="muted">Sin promos hoy.</p>';
+  const seen=new Set(),o=[];for(const x of fuelOpts(T0,E)){const k=x.b+(x.p?x.p.id:'');if(seen.has(x.b)&&!x.p)continue;seen.add(x.b);if(!seen.has(k)){seen.add(k);o.push(x)}}
+  fuelBars($('#hoy-fu'),o.slice(0,7).map(x=>({l:x.b,v:x.eff,s:x.p?x.p.pct+'% con '+who(x.p)+(x.p.id==='p1'?' de 0 a 6 h':'')+' · '+topeTxt(x.p):'Precio de pizarra'})));
+}
+
+let shareTxt='';
+function renderSemana(){
+  const {E}=PLAN,lines=['Plan de ahorro de la semana:'];
+  $('#wk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(T0,i),s=supToday(d,E)[0],f=fuelOpts(d,E).find(o=>o.p)||fuelOpts(d,E)[0];
+    const ev=EV.filter(e=>(!e.req||has(e.req))&&d>=ld(e.d)&&d<=ld(e.e||e.d));
+    lines.push(short(d)+': '+(s?s.pct+'% en '+chainsOn(s).join('/')+' con '+who(s):'sin promo de súper')+(f&&f.p?' | Nafta: '+f.b+' '+f.p.pct+'% con '+who(f.p):''));
+    return '<div class="day'+(i===0?' today':'')+'"><h3>'+esc(short(d))+'</h3>'+(s?'<div><span class="pct" style="font-size:30px">'+s.pct+'%</span><div><b>'+esc(chainsOn(s).join(' · '))+'</b></div><div class="muted">'+esc(who(s))+'</div></div>':'<div class="muted">Sin promo de súper</div>')+(f?'<div class="sm">Nafta: <b>'+esc(f.b)+'</b> '+fmt(f.eff)+'/L'+(f.p?'<div class="muted">'+f.p.pct+'% con '+esc(who(f.p))+'</div>':'')+'</div>':'')+ev.map(e=>'<span class="pill hot">'+esc(e.t.split(':')[0])+'</span>').join('')+'</div>'}).join('');
+  lines.push('Hecho con Radar de ahorro familiar. Verificá condiciones en tu banco.');
+  shareTxt=lines.join('\n');$('#wa').href='https://wa.me/?text='+encodeURIComponent(shareTxt);
+}
+
+function renderNafta(){
+  const c=st.car,{fp,E}=PLAN;
+  $('#c-mine').style.display=mineF()?'block':'none';$('#c-fuel').value=c.fuel;$('#c-liters').value=c.liters;$('#c-tank').value=c.tank;
+  $('#c-usual').innerHTML=BR.map(b=>'<option'+(b===c.usual?' selected':'')+'>'+b+'</option>').join('');
+  $('#c-brands').innerHTML=BR.map(b=>'<button type="button" class="chip" data-brand="'+b+'" aria-pressed="'+!!c.brands[b]+'">'+b+'</button>').join('');
+  $('#c-fig').innerHTML='<div><span class="muted">Ahorro hasta fin de mes</span><span class="big">'+fmt(fp.save)+'</span></div><div><span class="muted">Precio promedio que pagás</span><b>'+(fp.lit?fmt(fp.cost/fp.lit):'-')+'/L</b></div><div><span class="muted">Cargas</span><b>'+fp.loads.length+'</b></div>';
+  $('#c-plan').innerHTML='<thead><tr><th>Día</th><th>Dónde y cómo</th><th>Litros</th><th>Pagás</th><th>Te devuelven</th></tr></thead><tbody>'+fp.loads.map(l=>'<tr><td>'+esc(short(l.d))+'</td><td><b>'+esc(l.b+plc(l.b))+'</b>'+(l.p?' · '+l.p.pct+'% con '+esc(who(l.p))+(l.p.id==='p1'?' (de 0 a 6 h)':''):' · sin promo')+'</td><td class="n">'+Math.round(l.L)+'</td><td class="n">'+fmt(l.pay)+'</td><td class="n">'+(l.sv?fmt(l.sv):'-')+'</td></tr>').join('')+'</tbody>';
+  if(!fp.loads.length)$('#c-plan').innerHTML='<tbody><tr><td>Cargá litros y marcá al menos una bandera.</td></tr></tbody>';
+  const wd=[1,2,3,4,5,6,0].map(w=>{let d=T0;while(d.getDay()!==w)d=addD(d,1);const o=fuelOpts(d,E)[0];return o?{l:DS[w],v:o.eff,s:o.b+(o.p?' · '+o.p.pct+'% '+who(o.p):' · pizarra')}:null}).filter(Boolean);
+  fuelBars($('#c-wd'),wd);
+  $('#c-prices').innerHTML='<thead><tr><th>Bandera</th><th>Súper</th><th>Premium</th></tr></thead><tbody>'+BR.map(b=>'<tr><td>'+b+'</td><td><input type="number" aria-label="Precio súper '+b+'" data-pr="'+b+'|super" value="'+(+c.prices[b].super)+'"></td><td><input type="number" aria-label="Precio premium '+b+'" data-pr="'+b+'|premium" value="'+(+c.prices[b].premium)+'"></td></tr>').join('')+'</tbody>';
+}
+
+function renderSuper(){
+  const s=st.sup,{sp,E}=PLAN;
+  $('#s-mine').style.display=mineS()?'block':'none';$('#s-budget').value=s.budget;$('#s-trips').value=String(s.trips);
+  $('#s-chains').innerHTML=CH.map(c=>'<button type="button" class="chip" data-chain="'+esc(c)+'" aria-pressed="'+(s.chains[c]!==false)+'">'+esc(c)+'</button>').join('');
+  $('#s-fig').innerHTML='<div><span class="muted">Reintegro hasta fin de mes</span><span class="big">'+fmt(sp.save)+'</span></div><div><span class="muted">Descuento promedio</span><b>'+(sp.spent?Math.round(sp.save/sp.spent*100):0)+'%</b></div><div><span class="muted">Salidas</span><b>'+sp.buys.length+'</b></div>';
+  $('#s-plan').innerHTML=sp.buys.length?'<thead><tr><th>Día</th><th>Dónde y cómo</th><th>Gastá</th><th>Te devuelven</th></tr></thead><tbody>'+sp.buys.map(b=>'<tr><td>'+esc(short(b.d))+'</td><td><b>'+esc(b.ch+plc(b.ch))+'</b> · '+b.p.pct+'% con '+esc(who(b.p))+(b.p.min?'<div class="muted">Mínimo '+fmt(b.p.min)+'</div>':'')+'</td><td class="n">'+fmt(b.amt)+'</td><td class="n">'+fmt(b.sv)+'</td></tr>').join('')+'</tbody>'+(sp.rem>=1000?'<tfoot><tr><td colspan="4" class="muted">Te quedan '+fmt(sp.rem)+' sin promo disponible: compralos donde la góndola esté más barata o sumá una salida por semana.</td></tr></tfoot>':''):'<tbody><tr><td>No encontramos promos para tu billetera en las cadenas marcadas. Sumá bancos o billeteras en Mi billetera.</td></tr></tbody>';
+  const L=E.filter(p=>p.cat===S&&chainsOn(p).length).sort((a,b)=>b.pct-a.pct);
+  $('#s-ideal').innerHTML='<thead><tr><th>Promo</th><th>Días</th><th>Tope</th><th>Monto ideal</th></tr></thead><tbody>'+L.map(p=>'<tr><td><b>'+p.pct+'% '+esc(chainsOn(p).join(', '))+'</b><div class="muted">'+esc(who(p))+'</div></td><td>'+esc(daysTxt(p))+'</td><td>'+esc(topeTxt(p))+'</td><td class="n">'+(p.tope?fmt(ideal(p)):'Sin límite')+'</td></tr>').join('')+'</tbody>';
+}
+
+function catWin(c){
+  const nav=st.fest.mode==='nav',end=ld(nav?'2026-12-24':'2026-12-31');
+  if(c==='almacen'||c==='bebidas'||c==='deco')return[T0,addD(end,-3),'No perecedero: comprá ya'];
+  if(c==='carnes'||c==='fiambres')return[addD(end,-3),addD(end,-1),'Lo más cerca posible de la fecha'];
+  if(c==='frescos')return[addD(end,-2),addD(end,-1),'Uno o dos días antes'];
+  return[T0,addD(end,-1),'Comparalo en cuotas'];
+}
+function recFor(c,E){
+  if(c==='regalos'&&has('tuya'))return'Fiestas con Tuya, del 18 al 31: 10% de bonificación y 4 cuotas sin interés en comercios adheridos';
+  if(c==='regalos'&&has('provincia')&&st.fest.mode==='nav')return'Cuenta DNI Especial Navidad, del 19 al 23: 25% y hasta 6 cuotas';
+  if(c==='carnes'&&has('provincia')&&st.region==='pba'){const [a,b]=catWin(c);for(const d of rangeD(a,b))if(d>=T0&&d.getDay()>=1&&d.getDay()<=5)return short(d)+' en carnicerías con Cuenta DNI: 20% (tope $6.000 por semana)'}
+  const [a,b,why]=catWin(c),x=bestIn(a<T0?T0:a,b,E,c);
+  return x?short(x.d)+' en '+x.ch+': '+x.p.pct+'% con '+who(x.p):why;
+}
+function recPct(c,E){if(c==='regalos'&&has('tuya'))return 10;if(c==='regalos'&&has('provincia')&&st.fest.mode==='nav')return 25;if(c==='carnes'&&has('provincia')&&st.region==='pba')return 20;const [a,b]=catWin(c),x=bestIn(a<T0?T0:a,b,E,c);return x?x.p.pct:0}
+
+function renderFiestas(){
+  const {E}=PLAN,f=st.fest;$('#f-mode').value=f.mode;
+  $('#f-newc').innerHTML=Object.entries(CAT).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+  let tot=0,sv=0;
+  $('#f-list').innerHTML='<thead><tr><th>Qué</th><th>Precio estimado</th><th>Cuándo y dónde</th><th></th></tr></thead><tbody>'+f.items.map((it,i)=>{const pr=+it.pr||0;tot+=pr;sv+=pr*recPct(it.c,E)/100;return '<tr><td><b>'+esc(it.n)+'</b><div class="muted">'+esc(CAT[it.c]||'')+'</div></td><td><input type="number" min="0" inputmode="numeric" aria-label="Precio de '+esc(it.n)+'" data-it="'+i+'" value="'+(pr||'')+'" placeholder="$"></td><td class="sm">'+esc(recFor(it.c,E))+'</td><td><button class="btn ghost" type="button" data-del="'+i+'" aria-label="Quitar '+esc(it.n)+'">Quitar</button></td></tr>'}).join('')+'</tbody>';
+  $('#f-fig').innerHTML='<div><span class="muted">Total estimado</span><b>'+fmt(tot)+'</b></div><div><span class="muted">Ahorro si seguís el plan</span><span class="big">'+fmt(sv)+'</span></div>'+(tot?'':'<div class="muted" style="align-self:center">Cargá precios para ver el total.</div>');
+  $('#f-tl').innerHTML=EV.filter(e=>!e.req||has(e.req)).map(e=>{const a=ld(e.d),b=ld(e.e||e.d);return '<div class="'+(e.k?'key':'')+(b<T0?' past':'')+'"><b>'+esc(e.e?short(a)+' al '+short(b):short(a))+'</b><div class="sm">'+esc(e.t)+'</div></div>'}).join('');
+  const ex=[];if(has('provincia')&&st.region==='pba')ex.push('Cuenta DNI: 40% en ferias y mercados bonaerenses todos los días (tope $6.000 por semana).','Cuenta DNI: 50% en transporte pagando con QR (tope $8.000 por mes).','Cuenta DNI: 25% en gastronomía y tiendas YPF Full los fines de semana (tope $8.000 por semana).','Cuenta DNI: 30% en pet shops y veterinarias los sábados (tope $8.000).');
+  if(has('mp'))ex.push('Tarjeta de crédito Mercado Pago: hasta 3 cuotas sin interés en Carrefour desde $150.000 y en Día (2 cuotas desde $50.000).');
+  if(has('tuya'))ex.push('Tuya: 3 cuotas sin interés en alimentos todos los días, en combustible los martes y jueves, y 3 o 6 cuotas en farmacias.');
+  if(has('naranjax'))ex.push('Naranja X Plan Z: 3 cuotas sin interés en Día todos los días.');
+  if(st.seg.jub||st.seg.anses)ex.push('ANSES: 10% de lunes a jueves en Coto, Jumbo, Disco y Vea; 10% en Carrefour de lunes a miércoles.');
+  ex.push('Precios Claros te deja comparar la góndola entre cadenas antes de salir.');
+  $('#f-extra').innerHTML=ex.map(t=>'<li>'+esc(t)+'</li>').join('');
+}
+
+function renderBill(){
+  $('#b-sample').style.display=st.sample?'block':'none';
+  const g={};for(const e of ENT)(g[e[2]]=g[e[2]]||[]).push(e);
+  $('#b-ent').innerHTML=Object.entries(g).map(([k,v])=>'<h3>'+esc(k)+'</h3><div class="chips">'+v.map(e=>'<button type="button" class="chip" data-ent="'+e[0]+'" aria-pressed="'+W.has(e[0])+'">'+esc(e[1])+'</button>').join('')+'</div>').join('');
+  $('#b-seg').innerHTML=SEG.map(s=>'<button type="button" class="chip" data-seg="'+s[0]+'" aria-pressed="'+!!st.seg[s[0]]+'">'+esc(s[1])+'</button>').join('');
+  $('#b-zone').textContent=zoneTxt()||'Elegir zona';$('#b-nx').value=st.nx;
+}
+
+function renderPromos(){
+  const cat=$('#p-cat').value,day=$('#p-day').value,q=$('#p-q').value.trim().toLowerCase(),mine=$('#p-mine').value;
+  const E=new Set(PLAN.E.map(p=>p.id));
+  const L=(mine?PLAN.E:allP()).filter(p=>(!cat||p.cat===cat)&&(day===''||p.days.includes(+day))&&(!q||(p.st.join(' ')+' '+who(p)+' '+p.note).toLowerCase().includes(q))).sort((a,b)=>b.pct-a.pct);
+  $('#p-n').textContent=L.length+' promos';$('#p-cuo').innerHTML=(mine?CUO.filter(c=>has(c.req)):CUO).map(c=>'<li>'+esc((c.d?'Del '+short(ld(c.d))+' al '+short(ld(c.e))+': ':'')+c.t)+'</li>').join('')||'<li>No hay cuotas cargadas para tu billetera.</li>';
+  $('#p-tab').innerHTML='<thead><tr><th>Descuento</th><th>Dónde</th><th>Con qué</th><th>Días</th><th>Tope</th><th>Condiciones</th></tr></thead><tbody>'+L.map(p=>'<tr><td><b style="color:var(--acc);font-size:19px">'+p.pct+'%</b>'+(p.mine?' <span class="pill hot">Cargada por vos</span>':'')+(E.has(p.id)&&!mine?' <span class="pill">Te corresponde</span>':'')+'</td><td><b>'+esc(p.st.join(', '))+'</b><div class="muted">'+(p.cat===F?'Combustible':'Súper')+'</div></td><td>'+esc(who(p))+'</td><td>'+esc(daysTxt(p))+'</td><td>'+esc(topeTxt(p))+(p.min?'<div class="muted">Mín. '+fmt(p.min)+'</div>':'')+'</td><td class="sm">'+esc(p.note)+'</td></tr>').join('')+'</tbody>';
+}
+
+function renderTools(){
+  const c=st.cu;for(const k of['price','disc','n','total','inf'])$('#q-'+k).value=c[k];
+  const cont=c.price*(1-c.disc/100),n=Math.max(1,Math.round(c.n)),i=c.inf/100,cuota=c.total/n;let pv=0;for(let k=1;k<=n;k++)pv+=cuota/((1+i)**k);
+  const diff=Math.abs(cont-pv),win=pv<cont?'cuotas':'contado';
+  $('#q-out').innerHTML='<div class="fig" style="margin:0 0 10px"><div><span class="muted">Contado</span><b>'+fmt(cont)+'</b></div><div><span class="muted">'+n+' cuotas, en plata de hoy</span><b>'+fmt(pv)+'</b></div></div><p style="margin:0">Conviene <b style="color:var(--acc)">'+win+'</b>: te ahorrás '+fmt(diff)+' en valor de hoy. Cada cuota es de '+fmt(cuota)+'.</p>';
+  const E=PLAN.E.filter(p=>p.tope),sel=$('#r-promo').value;
+  $('#r-promo').innerHTML=PLAN.E.slice().sort((a,b)=>b.pct-a.pct).map(p=>'<option value="'+p.id+'">'+esc(p.pct+'% '+p.st.join('/')+' · '+who(p)+' · '+daysTxt(p))+'</option>').join('');if(sel)$('#r-promo').value=sel;
+  if(!$('#r-date').value)$('#r-date').value=T0.getFullYear()+'-'+String(T0.getMonth()+1).padStart(2,'0')+'-'+String(T0.getDate()).padStart(2,'0');
+  const m=T0.getMonth(),logm=st.log.filter(l=>ld(l.d).getMonth()===m);
+  const tot=logm.reduce((a,l)=>a+l.r,0);
+  $('#r-fig').innerHTML='<div><span class="muted">Te devolvieron este mes</span><span class="big">'+fmt(tot)+'</span></div><div><span class="muted">Compras anotadas</span><b>'+logm.length+'</b></div>';
+  $('#r-tab').innerHTML=st.log.length?'<thead><tr><th>Fecha</th><th>Promo</th><th>Pagaste</th><th>Reintegro</th><th></th></tr></thead><tbody>'+st.log.map((l,i)=>'<tr><td>'+esc(short(ld(l.d)))+'</td><td>'+esc(l.t)+'</td><td class="n">'+fmt(l.a)+'</td><td class="n">'+fmt(l.r)+'</td><td><button class="btn ghost" type="button" data-rdel="'+i+'">Borrar</button></td></tr>').join('')+'</tbody>':'<tbody><tr><td class="muted">Todavía no anotaste compras.</td></tr></tbody>';
+  const used={};for(const l of logm)used[l.id]=(used[l.id]||0)+l.r;
+  $('#r-topes').innerHTML=E.filter(p=>used[p.id]).map(p=>{const u=Math.min(used[p.id],p.tope);return '<div class="r"><span>'+p.pct+'%</span><div><div class="t"><i style="width:'+(u/p.tope*100).toFixed(1)+'%"></i></div><div class="muted">'+esc(p.st.join('/')+' · '+who(p)+': quedan '+fmt(p.tope-u)+' de '+fmt(p.tope)+' por '+TT[p.tt])+'</div></div><b>'+fmt(u)+'</b></div>'}).join('');
+}
+
+const PROVS=['Ciudad de Buenos Aires','Provincia de Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Santiago del Estero','Tierra del Fuego','Tucumán'];
+const REGCH={'Cheek':['Chaco'],'Cucher Mercados':['Chaco','Corrientes'],'La Reina':['Santa Fe'],'Átomo':['Mendoza','San Juan','San Luis'],'Josimar':['Mendoza']};
+const mq=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+function zoneTxt(){return[st.zone.loc,st.zone.prov].filter(Boolean).join(', ')}
+const KIND=c=>BR.includes(c)?'estación de servicio '+c:LOCAL[c]?LOCAL[c].k:({'Carnicerías y granjas':'carnicería','Ferias bonaerenses':'feria o mercado','Farmacias y perfumerías':'farmacia'}[c]||'supermercado '+c.replace(' Maxi',' Maxi mayorista'));
+function setProv(v){st.zone.prov=v;st.region=v==='Provincia de Buenos Aires'?'pba':v==='Ciudad de Buenos Aires'?'caba':'otra';for(const[c,ps]of Object.entries(REGCH))st.sup.chains[c]=ps.includes(v)}
+function promosFor(c,E){return E.filter(p=>p.st.includes(c)&&(p.cat===S||p.fuel==='all'||p.fuel===st.car.fuel)).sort((a,b)=>b.pct-a.pct)}
+let DB=null,SH={},dbState='';
+const pkey=(a,b)=>a+'|'+b;
+function hh(x){let h=5381;for(const c of x)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)+x.length}
+function offP(pr,sto){const e=(st.pp.link||{})[pr],o=e&&OFF&&OFF.ix[e];const v=o&&o.p[sto];return v?{p:v[1]&&v[1]<v[0]?v[1]:v[0],at:0,off:1,lista:v[0],ley:v[2]||''}:null}
+function getP(pr,sto){const a=st.pp.prices[pkey(pr,sto)],b=SH[pkey(pr,sto)];if(a&&b)return a.at>=b.at?a:b;return a||b||comP(pr,sto)||offP(pr,sto)}
+function setP(pr,sto,v){const k=pkey(pr,sto),o={p:v,at:Date.now()};if(v>0)st.pp.prices[k]=o;else delete st.pp.prices[k];save();
+  if(DB&&v>0){try{DB.doc('precios/'+hh(k)).set({prod:pr,store:sto,p:v,at:o.at}).catch(()=>{})}catch(e){}}}
+function ppStores(){const L=(st.pp.stores||[]).filter(c=>CH.includes(c));if(L.length)return L;
+  const pref=st.zone.prov==='Chaco'?['Carrefour Maxi','ChangoMás','La Anónima','Vital','Cheek']:['Coto','Carrefour','Día','ChangoMás'];return pref.filter(c=>chainOk(c)).concat(CH.filter(c=>chainOk(c)&&!pref.includes(c)&&!NOSUP.includes(c)&&c!=='Carrefour online')).slice(0,4)}
+function bestFor(sto){const E=PLAN.E;let b=null;const n=st.pp.when==='hoy'?1:7;
+  for(let i=0;i<n;i++){const d=addD(T0,i);for(const p of supToday(d,E))if(p.st.includes(sto)&&(!b||p.pct>b.p.pct))b={d,p}}return b}
+function ppProds(){const L=[...st.pp.prods];for(const k in SH){const pr=k.split('|')[0];if(!L.includes(pr)&&!(st.pp.hid||[]).includes(pr))L.push(pr)}return L}
+function renderPrecios(){
+  const ae=document.activeElement,aid=ae&&ae.id,aval=ae&&ae.value;
+  const S0=ppStores(),PR=ppProds(),B=Object.fromEntries(S0.map(x=>[x,bestFor(x)]));
+  $('#pp-sync').innerHTML=DB?'<b>Precios compartidos:</b> todos los que abren esta app con tu link ven y cargan los mismos precios. Para sumar a tu familia, compartí la app desde el botón de compartir y dales permiso para editar.':'<b>Tus precios quedan guardados en este celular o computadora.</b> Los precios oficiales se actualizan todas las semanas.';
+  $('#pp-stores').innerHTML=CH.filter(c=>!NOSUP.includes(c)&&c!=='Carrefour online').map(c=>'<button type="button" class="chip" data-pps="'+esc(c)+'" aria-pressed="'+S0.includes(c)+'">'+esc(c)+'</button>').join('');
+  $('#pp-when').value=st.pp.when||'best';
+  const eff=(v,x)=>v*(1-(B[x]?B[x].p.pct:0)/100);
+  $('#pp-list').innerHTML=PR.map((pr,i)=>{const vals=S0.map(x=>{const g=getP(pr,x);return{x,g:g&&!g.off?g.p:0,e:g?eff(g.p,x):0,off:g&&g.off,has:!!g}}),pos=vals.filter(v=>v.has),mn=pos.length?Math.min(...pos.map(v=>v.e)):0;
+    return '<article class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(pr)+'</h3><button class="btn ghost" type="button" data-ppdel="'+i+'" aria-label="Quitar '+esc(pr)+'">Quitar</button></div>'+vals.map((v,j)=>'<div class="row" style="margin-top:8px;gap:10px"><span style="flex:1 1 7em">'+esc(v.x)+'</span><input type="number" min="0" inputmode="decimal" id="pp-'+i+'-'+j+'"'+(v.off?' placeholder="'+esc(String(Math.round(getP(pr,v.x).p)))+(getP(pr,v.x).com?' (comunidad)':' (oficial)')+'"':'')+' data-ppi="'+i+'" data-ppj="'+j+'" value="'+(v.g||'')+'" placeholder="Precio $" style="flex:0 1 8.5em" aria-label="Precio de '+esc(pr)+' en '+esc(v.x)+'"><span style="flex:0 0 7.5em;text-align:right" class="sm">'+(v.has?'<b'+(v.e===mn&&pos.length>1?' style="color:var(--acc)"':'')+'>'+fmt(v.e)+'</b>'+(v.off?'<div class="muted">'+(getP(pr,v.x).com?'comunidad':'oficial')+'</div>':'')+(v.e===mn&&pos.length>1?'<div class="muted">más barato</div>':B[v.x]?'<div class="muted">con '+B[v.x].p.pct+'%</div>':''):'<span class="muted">sin precio</span>')+'</span></div>').join('')+'</article>'}).join('')||'<p class="muted">Agregá productos para comparar.</p>';
+  // totals per store with tope
+  const tot=S0.map(x=>{let g=0,n=0;for(const pr of PR){const v=getP(pr,x);if(v){g+=v.p;n++}}const b=B[x];const disc=b?Math.min(g*b.p.pct/100,b.p.tope||Infinity):0;return{x,g,n,e:g-disc,b}});
+  const full=tot.filter(t=>t.n===PR.length&&t.n);
+  const best={};let split=0,cnt=0;for(const pr of PR){let m=null;for(const x of S0){const v=getP(pr,x);if(v){const e=eff(v.p,x);if(!m||e<m.e)m={x,e}}}if(m){(best[m.x]=best[m.x]||[]).push(pr);split+=m.e;cnt++}}
+  const priced=tot.filter(t=>t.n),mx=Math.max(1,...priced.map(t=>t.e));
+  $('#pp-bars').innerHTML=priced.length?priced.sort((a,b)=>a.e-b.e).map((t,k)=>'<div class="r'+(k===0?' best':'')+'"><span>'+esc(t.x)+'</span><div><div class="t"><i style="width:'+Math.max(6,t.e/mx*100).toFixed(1)+'%"></i></div><div class="muted">'+t.n+' de '+PR.length+' precios'+(t.b?' · '+t.b.p.pct+'% con '+esc(who(t.b.p))+' el '+esc(short(t.b.d)):' · sin promo')+'</div></div><b>'+fmt(t.e)+'</b></div>').join(''):'<p class="muted">Cargá precios en al menos un súper para ver el total.</p>';
+  const SP=S0.filter(x=>PR.some(pr=>getP(pr,x))),CM=PR.filter(pr=>SP.length>1&&SP.every(x=>getP(pr,x)));
+  const ct=SP.map(x=>{const g=CM.reduce((a,pr)=>a+getP(pr,x).p,0),b=B[x];return g-(b?Math.min(g*b.p.pct/100,b.p.tope||Infinity):0)});
+  const csplit=CM.reduce((a,pr)=>a+Math.min(...SP.map(x=>eff(getP(pr,x).p,x))),0);
+  const worst=CM.length?Math.max(...ct)-csplit:0,bestOne=CM.length?Math.min(...ct)-csplit:0;
+  $('#pp-fig').innerHTML='<div><span class="muted">Comprando cada cosa donde sale menos</span><span class="big">'+(cnt?fmt(split):'$0')+'</span></div>'+(CM.length?'<div><span class="muted">Ahorro contra comprar todo en el más caro</span><b>'+fmt(worst)+'</b></div><div><span class="muted">Contra todo en el más barato</span><b>'+fmt(Math.max(0,bestOne))+'</b></div><div class="muted" style="align-self:center">Sobre '+CM.length+' productos con precio en todos los súper elegidos.</div>':'<div class="muted" style="align-self:center">Cargá el mismo producto en 2 o más súper para ver cuánto ahorrás.</div>');
+  $('#pp-plan').innerHTML=Object.keys(best).length?Object.entries(best).map(([x,L])=>'<div class="card" style="margin-bottom:10px"><b>'+esc(x)+'</b>'+(B[x]?' · '+esc(short(B[x].d))+' con '+B[x].p.pct+'% ('+esc(who(B[x].p))+')'+(B[x].p.tope?'<div class="muted">Gastá hasta '+fmt(ideal(B[x].p))+' para no pasarte del tope.</div>':''):'<div class="muted">Sin promo para tu billetera: igual es lo más barato.</div>')+'<div style="margin-top:6px">'+L.map(esc).join(', ')+'</div></div>').join('')+(Object.keys(best).length>2?'<p class="muted">Si no te da el tiempo para ir a tantos lugares, mirá el total por súper: la barra rosa es la mejor opción comprando todo en un solo lugar.</p>':''):'<p class="muted">Todavía no hay precios cargados.</p>';
+  if(aid&&aid.startsWith('pp-')&&$('#'+aid)){const el=$('#'+aid);el.focus();if(aval!==undefined&&el.value!==aval)el.value=aval}
+}
+const USE_DB=false;
+(async()=>{if(!USE_DB)return;for(let i=0;i<40&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,200));
+  if(!(window.claude&&window.claude.use)){dbState='Para compartirlos con tu grupo, abrí la app desde su link en claude.ai.';renderPrecios();return}
+  try{DB=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),20000))])}catch(e){DB=null}
+  if(!DB){dbState='No se pudo conectar para compartir; tus precios quedan en este navegador.';renderPrecios();return}
+  const tm=setTimeout(()=>{dbState='Los precios compartidos tardan en cargar.';renderPrecios()},10000);
+  try{DB.collection('precios').onSnapshot(snap=>{clearTimeout(tm);const m={};for(const d of snap.docs){const x=d.data()||{};if(typeof x.prod==='string'&&typeof x.store==='string'&&+x.p>0)m[pkey(x.prod.slice(0,80),x.store.slice(0,40))]={p:+x.p,at:+x.at||0}}SH=m;renderPrecios()},err=>{clearTimeout(tm);DB=null;dbState='No se pudieron leer los precios compartidos.';renderPrecios()})}catch(e){DB=null;dbState='No se pudo conectar para compartir.';renderPrecios()}
+  renderPrecios();
+})();
+let OFF=null,COMM=null;
+const ckey=x=>norm(String(x)).replace(/[^A-Z0-9]+/g,'');
+(async()=>{try{const r=await fetch('precios-comunidad.json',{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta||{};COMM={meta:m,items:a.slice(1).map(x=>Object.assign(x,{n0:norm(x.d+' '+x.s+' '+(x.l||'')),k:ckey(x.d)}))};
+  $('#cm-st').textContent=COMM.items.length?COMM.items.length+' precios compartidos por la comunidad (actualizado '+String(m.actualizado||'').split(' ')[0].split('-').reverse().join('/')+').':'Todavía no hay precios de la comunidad: ¡sé el primero en compartir uno!';
+  $('#of-q').disabled=false;renderPrecios();renderOff()}catch(e){$('#cm-st').textContent=''}})();
+function comP(pr,sto){if(!COMM)return null;const k=ckey(pr);let b=null;for(const x of COMM.items)if(x.k===k&&x.s===sto&&(!b||x.f>b.f))b=x;return b?{p:b.p,at:0,off:1,com:1}:null}
+const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+(async()=>{try{const r=await fetch('precios-chaco.json');if(!r.ok)throw 0;const a=await r.json();const m=a[0].meta,ix={};for(const x of a.slice(1)){x.n=norm(x.d+' '+x.m);ix[x.e]=x}
+  OFF={meta:m,ix,items:a.slice(1)};$('#of-q').disabled=false;
+  $('#of-st').textContent='Precios de góndola informados por los súper a la Secretaría de Comercio el '+m.fecha.split('-').reverse().join('/')+' en Resistencia: '+Object.keys(m.sucursales).join(', ')+'. Vital, Cheek y Cucher no los informan: cargalos vos abajo. Se suman las promos de tu billetera.';
+  renderPrecios();renderOff()}catch(e){$('#of-st').textContent='No se pudieron cargar los precios oficiales en esta vista.'}})();
+function renderOff(){
+  const q=norm($('#of-q').value.trim()),w=q.split(/\s+/).filter(Boolean);
+  if(!w.length){$('#of-res').innerHTML='';$('#cm-res').innerHTML='';return}
+  if(COMM){const C=COMM.items.filter(x=>w.every(t=>x.n0.includes(t))).slice(0,15);
+    $('#cm-res').innerHTML=C.length?'<h3 style="margin:0">De la comunidad</h3>'+C.map((x,i)=>{const b=CH.includes(x.s)?bestFor(x.s):null,e=x.p*(1-(b?b.p.pct:0)/100);
+      return '<article class="card"><b>'+esc(x.d)+'</b><div class="row" style="justify-content:space-between;margin-top:6px"><span>'+esc(x.s)+(x.l?' · '+esc(x.l):'')+(b?' <span class="muted">· '+b.p.pct+'% '+esc(short(b.d))+'</span>':'')+'</span><span style="font-weight:700">'+fmt(e)+(e<x.p?' <s class="muted">'+fmt(x.p)+'</s>':'')+'</span></div><div class="muted">'+(x.c?'Informado por el comercio · ':'')+(x.n>1?'Confirmado por '+x.n+' personas · ':'')+'Visto el '+esc(x.f.split('-').reverse().join('/'))+'</div>'+(CH.includes(x.s)?'<button class="btn ghost" type="button" data-cmadd="'+i+'" data-q="'+esc(q)+'" style="margin-top:8px">Sumar a mi lista</button>':'')+'</article>'}).join(''):'';
+    COMM.last=C}
+  if(!OFF)return;
+  const L=OFF.items.filter(x=>w.every(t=>x.n.includes(t))).slice(0,20);
+  const B={};
+  $('#of-res').innerHTML=L.map(x=>{const rows=Object.entries(x.p).map(([sto,v])=>{if(!(sto in B))B[sto]=bestFor(sto);const base=v[1]&&v[1]<v[0]?v[1]:v[0],b=B[sto],e=base*(1-(b?b.p.pct:0)/100);return{sto,v,base,e,b}}).sort((a,b)=>a.e-b.e);
+    return '<article class="card"><b>'+esc(x.d)+'</b><div class="muted">'+esc(x.m)+'</div>'+rows.map((r,k)=>'<div class="row" style="justify-content:space-between;margin-top:6px"><span>'+esc(r.sto)+(r.v[1]&&r.v[1]<r.v[0]?' <span class="pill">'+esc(r.v[2]?r.v[2].slice(0,28):'promo')+'</span>':'')+(r.b?' <span class="muted">· '+r.b.p.pct+'% '+esc(short(r.b.d))+'</span>':'')+'</span><span'+(k===0?' style="color:var(--acc);font-weight:700"':'')+'>'+fmt(r.e)+(r.e<r.v[0]?' <s class="muted">'+fmt(r.v[0])+'</s>':'')+'</span></div>').join('')+'<button class="btn ghost" type="button" data-offadd="'+esc(x.e)+'" style="margin-top:8px">Sumar a mi lista</button></article>'}).join('')||'<p class="muted">No encontramos ese producto. Probá con menos palabras.</p>';
+}
+let MD=new Set();
+function renderMy(){
+  const sv=$('#m-st').value,rv=$('#m-req').value;
+  $('#m-st').innerHTML=[...CH.filter(c=>c!=='Carrefour online'),...BR].map(c=>'<option>'+esc(c)+'</option>').join('');if(sv)$('#m-st').value=sv;
+  $('#m-req').innerHTML='<option value="_any">Cualquier medio de pago</option>'+ENT.map(e=>'<option value="'+e[0]+'"'+(W.has(e[0])?'':' ')+'>'+esc(e[1])+'</option>').join('');if(rv)$('#m-req').value=rv;
+  $('#m-days').innerHTML=[1,2,3,4,5,6,0].map(d=>'<button type="button" class="chip" data-mday="'+d+'" aria-pressed="'+MD.has(d)+'">'+DS[d]+'</button>').join('');
+  $('#m-list').innerHTML=(st.my||[]).map((m,i)=>'<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span class="sm"><b>'+m.pct+'% '+esc(m.st.join(', '))+'</b> con '+esc(who(m))+' · '+esc(daysTxt(m))+' · '+esc(m.tope?fmt(m.tope)+' por '+TT[m.tt]:'sin tope')+'</span><button class="btn ghost" type="button" data-mdel="'+i+'">Borrar</button></div>').join('');
+}
+function renderCerca(){
+  const E=PLAN.E,z=zoneTxt();
+  $('#z-prov').innerHTML=PROVS.map(p=>'<option'+(p===st.zone.prov?' selected':'')+'>'+esc(p)+'</option>').join('');
+  $('#z-loc').value=st.zone.loc||'';
+  $('#z-mine').setAttribute('aria-pressed',String(!!st.onlyMine));
+  $('#z-mine-s').textContent=st.onlyMine&&!st.places.length?'Guardá al menos un lugar para que tenga efecto.':'';
+  const sel=$('#z-kind').value;
+  $('#z-kind').innerHTML=[...CH.filter(c=>c!=='Carrefour online'),...BR,'Otro comercio'].map(c=>'<option>'+esc(c)+'</option>').join('');if(sel)$('#z-kind').value=sel;
+  $('#z-hint').textContent=st.zone.loc?'Promos para tu billetera en comercios de '+z+'.':'Escribí tu barrio o localidad arriba para que la búsqueda en el mapa sea precisa.';
+  const stores=[...CH.filter(c=>c!=='Carrefour online'&&st.sup.chains[c]!==false),...BR.filter(b=>st.car.brands[b])].map(c=>({c,L:promosFor(c,E)})).filter(x=>x.L.length||LOCAL[x.c]).sort((a,b)=>(b.L[0]?.pct||0)-(a.L[0]?.pct||0));
+  const tuyaA=has('tuya');
+  $('#z-stores').innerHTML=stores.map(x=>'<article class="card"><div class="row">'+(x.L[0]?'<span class="pct" style="font-size:30px">'+x.L[0].pct+'%</span>':'')+'<h3 style="margin:0">'+esc(x.c)+'</h3></div><ul class="sm" style="padding-left:1.1em;margin:10px 0">'+x.L.slice(0,3).map(p=>'<li>'+p.pct+'% con '+esc(who(p))+' · '+esc(daysTxt(p))+'</li>').join('')+(LOCAL[x.c]&&!x.L.length?'<li>Todavía no hay promos cargadas para tu billetera. Mirá sus promos oficiales y cargá las que veas.</li>':'')+(tuyaA&&!BR.includes(x.c)&&!/Farmacias/.test(x.c)?'<li>Con Tuya: 3 cuotas sin interés en alimentos.</li>':'')+'</ul><div class="row wrapr">'+(LOCAL[x.c]?'<a class="btn ghost" href="'+LOCAL[x.c].u+'" target="_blank" rel="noopener">Promos oficiales</a>':'')+'<button class="btn ghost" type="button" data-mypromo="'+esc(x.c)+'">Cargar una promo</button><a class="btn" href="'+mq(KIND(x.c)+' cerca de '+(z||'Argentina'))+'" target="_blank" rel="noopener">Ver los más cercanos</a><button class="btn ghost" type="button" data-addplace="'+esc(x.c)+'">Lo tengo cerca</button></div></article>').join('')||'<p class="muted">No hay promos para tu billetera en los comercios marcados. Sumá bancos o billeteras en Mi billetera.</p>';
+  renderMy();
+  $('#z-places').innerHTML=st.places.map((x,i)=>{const L=promosFor(x.ch,E);return '<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+esc(x.n)+'</b><div class="muted">'+esc(x.ch)+(x.a?' · '+esc(x.a):'')+'</div></div><button class="btn ghost" type="button" data-pdel="'+i+'" aria-label="Borrar '+esc(x.n)+'">Borrar</button></div><p class="sm" style="margin:8px 0">'+(L.length?'Mejor promo: <b>'+L[0].pct+'%</b> con '+esc(who(L[0]))+' · '+esc(daysTxt(L[0])):'Sin promos para tu billetera.')+'</p><a href="'+mq([x.n,x.a,z].filter(Boolean).join(', '))+'" target="_blank" rel="noopener">Abrir en el mapa</a></div>'}).join('')||'<p class="muted">Todavía no guardaste lugares. Tocá “Lo tengo cerca” en un comercio o cargalo a mano.</p>';
+}
+const WST=[['Tu zona','Empezá por dónde vivís: define qué promos te corresponden (por ejemplo Cuenta DNI solo en Provincia de Buenos Aires).'],
+['Tus bancos','Marcá todos los bancos donde tengas cuenta, tarjeta de débito o de crédito. Aunque casi no la uses: muchas promos son con débito.'],
+['Tus billeteras virtuales','Marcá las apps de pago que tenés instaladas o podrías usar. MODO funciona con casi cualquier banco.'],
+['Tarjetas y apps de petroleras','Marcá si tenés alguna Visa o Mastercard (de cualquier banco) y las apps o clubes de beneficios que usás.'],
+['Tu situación','Algunas promos son solo para jubilados, para quien cobra el sueldo en el banco o para ciertos paquetes. Marcá lo que te corresponda.'],
+['Tu auto','Contanos cuánto cargás para armar el plan de nafta. Si no tenés auto, poné 0 litros.'],
+['Tu súper','Cuánto pensás gastar hasta fin de mes y en qué cadenas podés comprar.'],
+['¡Listo!','Ya está todo configurado para vos.']];
+const chipsOf=g=>'<div class="chips">'+ENT.filter(e=>g.includes(e[2])).map(e=>'<button type="button" class="chip" data-ent="'+e[0]+'" aria-pressed="'+W.has(e[0])+'">'+esc(e[1])+'</button>').join('')+'</div>';
+function renderWiz(){
+  const i=Math.max(0,Math.min(WST.length-1,st.ws||0)),c=st.car,sp=st.sup;
+  $('#w-pos').textContent='Paso '+(i+1)+' de '+WST.length;$('#w-bar').style.width=((i+1)/WST.length*100)+'%';
+  $('#w-prev').style.visibility=i?'visible':'hidden';$('#w-next').textContent=i===WST.length-1?'Siguiente: tu zona':'Siguiente';
+  let h='<h3 style="font-size:24px">'+(i+1)+'. '+esc(WST[i][0])+'</h3><p>'+esc(WST[i][1])+'</p>';
+  if(i===0)h+='<div class="form"><label>Provincia<select id="w-prov">'+PROVS.map(p=>'<option'+(p===st.zone.prov?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Barrio o localidad<input id="w-loc" value="'+esc(st.zone.loc||'')+'" placeholder="Ej.: Lanús Oeste"></label></div>';
+  if(i===1)h+=chipsOf(['Bancos']);
+  if(i===2)h+=chipsOf(['Billeteras virtuales'])+(W.has('naranjax')?'<div class="form" style="max-width:320px"><label>Plan de Naranja X<select id="w-nx">'+['inicial','turbo','epico'].map(x=>'<option value="'+x+'"'+(st.nx===x?' selected':'')+'>'+{inicial:'Inicial',turbo:'Turbo',epico:'Épico'}[x]+'</option>').join('')+'</select></label></div>':'');
+  if(i===3)h+='<h3>Tarjetas</h3>'+chipsOf(['Tarjetas'])+'<h3>Apps y programas</h3>'+chipsOf(['Apps y programas']);
+  if(i===4)h+='<div class="chips">'+SEG.map(s=>'<button type="button" class="chip" data-seg="'+s[0]+'" aria-pressed="'+!!st.seg[s[0]]+'">'+esc(s[1])+'</button>').join('')+'</div><p class="muted">Si no te corresponde ninguna, seguí de largo.</p>';
+  if(i===5)h+='<div class="form"><label>Combustible<select id="w-fuel"><option value="super"'+(c.fuel==='super'?' selected':'')+'>Nafta súper</option><option value="premium"'+(c.fuel==='premium'?' selected':'')+'>Premium</option></select></label><label>Litros hasta fin de mes<input id="w-liters" type="number" min="0" value="'+(+c.liters)+'"></label><label>Litros por carga<input id="w-tank" type="number" min="5" value="'+(+c.tank)+'"></label></div><label>Estaciones que tenés cerca</label><div class="chips">'+BR.map(b=>'<button type="button" class="chip" data-brand="'+b+'" aria-pressed="'+!!c.brands[b]+'">'+b+'</button>').join('')+'</div>';
+  if(i===6)h+='<div class="form"><label>Presupuesto hasta fin de mes ($)<input id="w-budget" type="number" min="0" step="1000" value="'+(+sp.budget)+'"></label><label>Salidas al súper por semana<select id="w-trips">'+[1,2,3,4].map(n=>'<option'+(n==sp.trips?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><label>Cadenas que tenés cerca</label><div class="chips">'+CH.map(x=>'<button type="button" class="chip" data-chain="'+esc(x)+'" aria-pressed="'+(sp.chains[x]!==false)+'">'+esc(x)+'</button>').join('')+'</div>';
+  if(i===7){const {fp,sp:pl,E}=PLAN;h+='<div class="fig"><div><span class="muted">Ahorro posible hasta fin de mes</span><span class="big">'+fmt(fp.save+pl.save)+'</span></div><div><span class="muted">Formas de pago cargadas</span><b>'+W.size+'</b></div><div><span class="muted">Promos que te corresponden</span><b>'+E.length+'</b></div></div><p>Qué sigue:</p><ol class="tips"><li><b>Paso 2, tu zona:</b> buscá los comercios con promo cerca tuyo y guardá tus lugares.</li><li><a href="#hoy">Hoy</a>: la mejor jugada del día.</li><li><a href="#semana">Semana</a>: el plan de los próximos 7 días, para mandar por WhatsApp.</li><li><a href="#fiestas">Fiestas</a>: tu lista con día y lugar sugeridos.</li></ol><p class="muted">Podés volver a cambiar tus datos cuando quieras desde la pestaña 1. Mis datos. Lo que cargaste queda guardado en este navegador.</p>'}
+  $('#w-body').innerHTML=h;
+}
+const VIEWS=['empezar','hoy','precios','semana','nafta','super','cerca','fiestas','billetera','promos','herramientas','asistente'];
+const isDone=()=>!!st.done||(!st.sample&&W.size>0);
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):(isDone()?'hoy':'empezar');
+  $('#need').style.display=!isDone()&&!['empezar','cerca','billetera'].includes(v)?'block':'none';
+  for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function all(){compute();renderHead();renderHoy();renderSemana();renderNafta();renderSuper();renderFiestas();renderBill();renderPromos();renderTools();renderCerca();renderWiz();renderPrecios()}
+const touch=()=>{st.sample=false;st.w=[...W];save();all()};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.ent){W.has(d.ent)?W.delete(d.ent):W.add(d.ent);touch()}
+  else if(d.seg){st.seg[d.seg]=!st.seg[d.seg];touch()}
+  else if(d.brand){st.car.brands[d.brand]=!st.car.brands[d.brand];touch()}
+  else if(d.chain){st.sup.chains[d.chain]=st.sup.chains[d.chain]===false;touch()}
+  else if(d.del){st.fest.items.splice(+d.del,1);touch()}
+  else if(d.rdel){st.log.splice(+d.rdel,1);touch()}
+  else if(d.addplace){$('#z-kind').value=d.addplace;$('#z-name').value=d.addplace+(st.zone.loc?' '+st.zone.loc:'');$('#z-addr').focus();$('#z-addr').scrollIntoView({block:'center'})}
+  else if(d.pdel){st.places.splice(+d.pdel,1);touch()}
+  else if(t.id==='z-mine'){st.onlyMine=!st.onlyMine;touch()}
+  else if(t.id==='z-add'){const n=$('#z-name').value.trim();if(!n)return;st.places.push({n,ch:$('#z-kind').value,a:$('#z-addr').value.trim()});$('#z-name').value='';$('#z-addr').value='';touch()}
+  else if(t.id==='w-next'){if((st.ws||0)>=WST.length-1){st.done=true;save();location.hash='#cerca';return}st.ws=(st.ws||0)+1;save();renderWiz();window.scrollTo(0,$('#v-empezar').offsetTop-60)}
+  else if(t.id==='w-prev'){st.ws=Math.max(0,(st.ws||0)-1);save();renderWiz();window.scrollTo(0,$('#v-empezar').offsetTop-60)}
+  else if(d.cmadd!==undefined){const x=COMM&&COMM.last&&COMM.last[+d.cmadd];if(x){const n=x.d.slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);const S0=ppStores();if(!S0.includes(x.s)&&S0.length<6)st.pp.stores=S0.concat(x.s);save();renderPrecios();t.textContent='Sumado a tu lista'}}
+  else if(d.offadd){const x=OFF&&OFF.ix[d.offadd];if(x){const n=(x.d).slice(0,80);if(!ppProds().includes(n))st.pp.prods.unshift(n);st.pp.link=st.pp.link||{};st.pp.link[n]=x.e;st.pp.hid=(st.pp.hid||[]).filter(y=>y!==n);
+    const S0=ppStores();const add=Object.keys(x.p).filter(sx=>!S0.includes(sx)&&CH.includes(sx));if(add.length&&S0.length<6)st.pp.stores=S0.concat(add).slice(0,6);save();renderPrecios();t.textContent='Sumado a tu lista'}}
+  else if(d.pps){const S0=ppStores();st.pp.stores=S0.includes(d.pps)?S0.filter(x=>x!==d.pps):S0.concat(d.pps);save();renderPrecios()}
+  else if(d.ppdel!==undefined){const pr=ppProds()[+d.ppdel];st.pp.prods=st.pp.prods.filter(x=>x!==pr);st.pp.hid=(st.pp.hid||[]).concat(pr);save();renderPrecios()}
+  else if(t.id==='pp-add'){const n=$('#pp-new').value.trim().slice(0,80);if(n&&!ppProds().includes(n)){st.pp.prods.push(n);st.pp.hid=(st.pp.hid||[]).filter(x=>x!==n);$('#pp-new').value='';save();renderPrecios()}}
+  else if(d.mday!==undefined){const x=+d.mday;MD.has(x)?MD.delete(x):MD.add(x);t.setAttribute('aria-pressed',String(MD.has(x)))}
+  else if(d.mypromo){$('#m-st').value=d.mypromo;$('#m-box').scrollIntoView({block:'start'});$('#m-pct').focus()}
+  else if(d.mdel){st.my.splice(+d.mdel,1);touch()}
+  else if(t.id==='m-add'){const stn=$('#m-st2').value.trim()||$('#m-st').value,pct=+$('#m-pct').value,tope=+$('#m-tope').value||0;
+    if(!pct||!MD.size){$('#m-msg').textContent='Poné el porcentaje y al menos un día.';return}
+    st.my=st.my||[];st.my.push({id:'u'+Date.now(),cat:BR.includes(stn)?F:S,st:[stn],req:[$('#m-req').value],days:[...MD],pct,tope,tt:tope?$('#m-tt').value:'',min:+$('#m-min').value||0,note:$('#m-note').value.trim()||'Promo cargada por vos.'});
+    if(!BR.includes(stn)&&st.sup.chains[stn]===false)st.sup.chains[stn]=true;
+    MD=new Set();for(const k of['m-st2','m-pct','m-tope','m-min','m-note'])$('#'+k).value='';touch();$('#m-msg').textContent='Guardada. Ya cuenta en tus planes.'}
+  else if(d.ask){$('#ai-q').value=d.ask;ask()}
+  else if(t.id==='f-add'){const n=$('#f-new').value.trim();if(n){st.fest.items.push({n,c:$('#f-newc').value,pr:0});$('#f-new').value='';touch()}}
+  else if(t.id==='r-add'){const p=allP().find(x=>x.id===$('#r-promo').value)||PLAN.E.find(x=>x.id===$('#r-promo').value),a=+$('#r-amt').value,dt=$('#r-date').value;if(!p||!a||!dt)return;
+    const pe=PLAN.E.find(x=>x.id===p.id)||p,m=ld(dt).getMonth(),u=st.log.filter(l=>l.id===pe.id&&ld(l.d).getMonth()===m).reduce((s,l)=>s+l.r,0);
+    const r=Math.max(0,Math.min(a*pe.pct/100,pe.tope?pe.tope-u:Infinity));st.log.unshift({d:dt,id:pe.id,t:pe.pct+'% '+pe.st.join('/')+' · '+who(pe),a,r});$('#r-amt').value='';touch()}
+  else if(t.id==='cp'){try{navigator.clipboard.writeText(shareTxt).then(()=>{$('#cp-s').textContent='Copiado'},()=>{$('#cp-s').textContent='No se pudo copiar'})}catch(err){$('#cp-s').textContent='No se pudo copiar'}}
+  else if(t.id==='ai-go')ask();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,id=t.id,v=t.value,n=+v;
+  if(t.dataset.ppi!==undefined){const pr=ppProds()[+t.dataset.ppi],sto=ppStores()[+t.dataset.ppj];setP(pr,sto,+v||0);renderPrecios()}
+  else if(id==='pp-when'){st.pp.when=v;save();renderPrecios();renderOff()}
+  else if(t.dataset.pr){const[b,f]=t.dataset.pr.split('|');st.car.prices[b][f]=n;touch()}
+  else if(t.dataset.it){st.fest.items[+t.dataset.it].pr=n;touch()}
+  else if(id==='c-fuel'){st.car.fuel=v;touch()}else if(id==='c-liters'){st.car.liters=n;touch()}else if(id==='c-tank'){st.car.tank=n;touch()}else if(id==='c-usual'){st.car.usual=v;touch()}
+  else if(id==='s-budget'){st.sup.budget=n;touch()}else if(id==='s-trips'){st.sup.trips=n;touch()}
+  else if(id==='f-mode'){st.fest.mode=v;touch()}
+  else if(id==='z-prov'||id==='w-prov'){setProv(v);touch()}else if(id==='w-loc'){st.zone.loc=v.trim();touch()}else if(id==='w-nx'){st.nx=v;touch()}else if(id==='w-fuel'){st.car.fuel=v;touch()}else if(id==='w-liters'){st.car.liters=n;touch()}else if(id==='w-tank'){st.car.tank=n;touch()}else if(id==='w-budget'){st.sup.budget=n;touch()}else if(id==='w-trips'){st.sup.trips=n;touch()}else if(id==='z-loc'){if(v.trim()!==st.zone.loc){st.zone.loc=v.trim();touch()}}else if(id==='b-nx'){st.nx=v;touch()}
+  else if(id.startsWith('q-')){st.cu[id.slice(2)]=n;save();renderTools()}
+  else if(id.startsWith('p-'))renderPromos();
+});
+$('#p-q').addEventListener('input',renderPromos);
+let ot=0;$('#of-q').addEventListener('input',()=>{clearTimeout(ot);ot=setTimeout(renderOff,250)});
+let zt=0;$('#z-loc').addEventListener('input',()=>{clearTimeout(zt);zt=setTimeout(()=>{const v=$('#z-loc').value.trim();if(v!==st.zone.loc){st.zone.loc=v;touch()}},500)});
+function clearSample(){if(st.sample){W=new Set();st.seg={};st.sample=false;st.ws=0;st.w=[];save();all()}}
+window.addEventListener('hashchange',()=>{if(location.hash==='#empezar')clearSample();renderHead();route()});
+
+const EX=['¿Qué día me conviene hacer la compra grande para Navidad?','Tengo $80.000 para el súper esta semana, ¿dónde y cuándo?','¿Cuándo cargo nafta esta semana y dónde?','¿Qué banco o billetera me conviene sacar para ahorrar más?'];
+$('#ai-ex').innerHTML=EX.map(q=>'<button type="button" class="chip" data-ask="'+esc(q)+'">'+esc(q)+'</button>').join('');
+const USE_AI=false;
+let SAMPLE=null,busy=false;
+function quick(q){
+  const {E,fp,sp}=PLAN,L=[];
+  if(!W.size)return 'Todavía no cargaste tus bancos ni billeteras. Andá a "1. Mis datos" y en 8 pasos te armo las recomendaciones.';
+  L.push('Lo mejor para vos en los próximos 7 días:');
+  for(let i=0;i<7;i++){const d=addD(T0,i),x=supToday(d,E)[0],f=fuelOpts(d,E).find(o=>o.p);
+    if(x||f)L.push('- '+short(d)+': '+(x?x.pct+'% en '+chainsOn(x).join('/')+' con '+who(x)+(x.tope?' (gastá hasta '+fmt(ideal(x))+')':''):'sin promo de súper')+(f?' · nafta en '+f.b+' con '+f.p.pct+'% ('+who(f.p)+')':''))}
+  const c=cuoOn(T0);if(c.length)L.push('','Cuotas sin interés hoy:',...c.map(x=>'- '+x.t));
+  L.push('','Si seguís los planes, hasta fin de mes ahorrás unos '+fmt(sp.save)+' en el súper y '+fmt(fp.save)+' en nafta.','Verificá siempre las condiciones en la app de tu banco antes de pagar.');
+  return L.join('\n');
+}
+async function ask(){
+  const q=$('#ai-q').value.trim();if(!q||busy)return;
+  busy=true;$('#ai-go').disabled=true;$('#ai-out').textContent='';
+  if(!USE_AI){$('#ai-out').textContent=quick(q);$('#ai-st').textContent='';busy=false;$('#ai-go').disabled=false;return}
+  $('#ai-st').textContent='Conectando con la IA…';
+  await getSample();
+  if(!SAMPLE){$('#ai-out').textContent=quick(q);$('#ai-st').textContent='Respuesta rápida armada con tus datos (la IA no está disponible en esta vista).';busy=false;$('#ai-go').disabled=false;return}
+  $('#ai-st').textContent='Pensando…';
+  const E=PLAN.E,c=st.car;
+  const ctx=['Fecha de hoy: '+dlabel(T0)+' de '+T0.getFullYear()+'.','Billetera del usuario: '+([...W].map(x=>EN[x]).join(', ')||'ninguna')+'.','Situación: '+(SEG.filter(s=>st.seg[s[0]]).map(s=>s[1]).join(', ')||'sin datos')+'. Vive en: '+({pba:'Provincia de Buenos Aires',caba:'CABA',otra:'otra provincia'}[st.region]||'sin dato')+'.','Auto: '+c.fuel+', estación habitual '+c.usual+'. Precios por litro: '+BR.filter(brandOk).map(b=>b+' $'+c.prices[b][c.fuel]).join(', ')+'.','Promos que aplican a su billetera (diciembre 2026):',...E.map(p=>'- '+(p.cat===F?'Combustible':'Súper')+' | '+p.st.join('/')+' | '+who(p)+' | '+daysTxt(p)+' | '+p.pct+'% | '+topeTxt(p)+(p.min?' | mínimo '+fmt(p.min):'')+(p.note?' | '+p.note:'')),'Precios de góndola cargados: '+(ppProds().flatMap(pr=>ppStores().map(x=>{const g=getP(pr,x);return g?pr+' en '+x+' $'+g.p:''})).filter(Boolean).join('; ')||'ninguno')+'.','Fechas especiales: '+EV.filter(e=>!e.req||has(e.req)).map(e=>(e.e?e.d+' a '+e.e:e.d)+' '+e.t).join('; ')+'.'].join('\n');
+  const prompt='Sos un asesor de ahorro familiar en Argentina. Respondé en español rioplatense, claro y concreto, en menos de 220 palabras, con días y fechas exactos (el próximo martes, sábado 19, etc.), montos y topes. Usá solo las promos de la lista; si algo no está, decilo y sugerí qué banco o billetera lo resolvería. Calculá el monto ideal (tope dividido porcentaje) cuando ayude. Terminá recordando verificar en la app del banco. Sin formato markdown pesado; podés usar guiones.\n\nDATOS:\n'+ctx+'\n\nPREGUNTA: '+q;
+  try{const r=await SAMPLE(prompt,{cache:false,onText:({text})=>{$('#ai-out').textContent=text}});$('#ai-out').textContent=r.text;$('#ai-st').textContent=''}
+  catch(err){$('#ai-st').textContent=(err&&err.code==='rate_limited'?'Demasiadas preguntas seguidas. ':err&&err.code==='not_granted'?'No se dio permiso para usar la IA. ':'La IA no pudo responder. ')+'Te dejamos una respuesta rápida con tus datos.';$('#ai-out').textContent=(err&&err.text?err.text+'\n\n':'')+quick(q)}
+  busy=false;$('#ai-go').disabled=false;
+}
+let sTry=null,sFail=0;
+function getSample(){if(SAMPLE)return Promise.resolve(SAMPLE);if(sTry)return sTry;
+  sTry=(async()=>{for(let i=0;i<(sFail?5:40)&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,200));
+    if(!(window.claude&&window.claude.use)){sFail++;return null}
+    try{SAMPLE=await Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),20000))])}catch(e){SAMPLE=null}
+    if(!SAMPLE)sFail++;return SAMPLE})().finally(()=>{sTry=null});
+  return sTry}
+$('#ai-go').disabled=false;$('#ai-st').textContent='';
+if(USE_AI)setTimeout(()=>{getSample().then(x=>{if(!x)$('#ai-st').textContent='La IA no respondió todavía; igual podés preguntar y te damos una respuesta rápida con tus datos.'})},0);
+
+all();route();if(!location.hash&&st.sample||location.hash==='#empezar')clearSample();
+}
+</script>
+</body>
+</html>
